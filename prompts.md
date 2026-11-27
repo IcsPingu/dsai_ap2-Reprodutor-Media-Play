@@ -589,3 +589,23 @@ fila editável, MP3/WAV/FLAC, playlists mistas/inteligentes e isolamento entre c
 Testes usam áudio sintético; não foi realizada audição física nem validação do deploy.
 Revisão visual da aba Histórico e git diff --check realizados.
 Nenhum commit ou push realizado nesta etapa.
+
+---
+
+# AP2 — 2026-11-27 — Processo, CI e cobertura
+
+## Pedido de David Tavares
+
+bota no prompts md que eu falei
+Aruma o processo, corrige a ci, cria prompts/sessoes por cobertura cm diff cover
+
+## Resposta do agente
+
+CI corrigido: test_history_ui resolvia app.py relativo a tests/, e o browser_flow
+falhava de forma intermitente porque a confirmação de escuta do histórico gera um rerun
+que fecha o dropdown da regra inteligente; a seleção agora é repetida até 3 vezes.
+Adicionados jobs de cobertura (diff-cover contra 009bb84, mínimo 70%), duplicação
+(jscpd, limite 5%) e segredos (gitleaks), além do Dependabot para pip e Actions.
+Medição local: cobertura do diff 88%, duplicação 0,31%, nenhum segredo no histórico.
+Criada a pasta prompts/sessoes/ para uma sessão por dia com commit de agente.
+Especificação: SPEC/2026-11-27-processo-ci-qualidade.md.
