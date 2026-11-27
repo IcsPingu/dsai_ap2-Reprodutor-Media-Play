@@ -23,11 +23,12 @@ ARTIFACTS = Path(tempfile.gettempdir()) / "opencode" / "unified-music-verificati
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
-def choose_rule_option(page, key, label, attempts=3):
+def choose_rule_option(page, key, label, attempts=3, reveals=None):
     """Selecionar pelo widget, após salvar entradas de texto que causam rerun.
 
-    Confirmações de escuta do histórico disparam reruns que podem fechar o
-    dropdown no meio da seleção; por isso a escolha é repetida algumas vezes.
+    Eventos do player em segundo plano disparam reruns que podem fechar o
+    dropdown ou descartar a escolha; por isso a escolha é repetida algumas vezes.
+    `reveals` é a chave do widget que a escolha deve fazer aparecer.
     """
     container = page.locator(f".st-key-{key}")
     widget = container.get_by_role("combobox")
@@ -49,6 +50,8 @@ def choose_rule_option(page, key, label, attempts=3):
             expect(page.get_by_test_id("stApp")).to_have_attribute(
                 "data-test-script-state", "notRunning"
             )
+            if reveals:
+                expect(page.locator(f".st-key-{reveals}").get_by_role("combobox")).to_be_visible()
             return
         except Exception:
             if attempt + 1 < attempts:
@@ -196,7 +199,8 @@ def main():
                     expect(page.get_by_test_id("stApp")).to_have_attribute(
                         "data-test-script-state", "notRunning"
                     )
-                    choose_rule_option(page, "smart_new_rule_0_field", "Origem")
+                    choose_rule_option(page, "smart_new_rule_0_field", "Origem",
+                                       reveals="smart_new_rule_0_source_type_value")
                     choose_rule_option(page, "smart_new_rule_0_source_type_value", "Link externo")
                     page.get_by_role("button", name="Salvar playlist inteligente", exact=True).click()
                     expect(page.get_by_text("2 faixa(s) correspondem às regras.", exact=True)).to_be_visible()

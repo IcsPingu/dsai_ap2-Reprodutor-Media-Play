@@ -24,7 +24,7 @@ const title=document.getElementById('title');
 const status=document.getElementById('status');
 const repeat=document.getElementById('repeat');
 let tracks=[], original=[], index=-1, command=-1, queueVersion=-1, sequence=0, applying=false, shuffled=false;
-let historyGeneration=null, pendingHistory=[], attempt=null, listened=0, counted=false;
+let historyGeneration=null, historyLive=false, pendingHistory=[], attempt=null, listened=0, counted=false;
 let sampleTime=performance.now(), samplePosition=0;
 function resetListeningSample(){sampleTime=performance.now();samplePosition=audio.currentTime||0;}
 function beginAttempt(){
@@ -45,7 +45,7 @@ function measureListening(){
   if(historyGeneration && attempt && !counted && tracks[index] && listened>=threshold){
     counted=true;
     pendingHistory.push({attempt_id:attempt,track_id:tracks[index].id,listened_seconds:listened,generation:historyGeneration});
-    report(audio.paused?'paused':'playing','history');
+    if(historyLive)report(audio.paused?'paused':'playing','history');
   }
 }
 function send(type, data={}){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');}
@@ -126,6 +126,10 @@ window.addEventListener('message',event=>{
   }
   const acknowledged=new Set(args.history_acknowledgements||[]);
   pendingHistory=pendingHistory.filter(item=>!acknowledged.has(item.attempt_id));
+  const opened=Boolean(args.history_live)&&!historyLive;
+  historyLive=Boolean(args.history_live);
+  // Ao abrir o Histórico, entregar confirmações que aguardavam outro evento.
+  if(opened&&pendingHistory.length&&command>=0)report(audio.paused?'paused':'playing','history');
   if(args.command===command && args.queue_version===queueVersion)return;
   const transportChanged=args.command!==command;
   const current=tracks[index]?.entry_id;

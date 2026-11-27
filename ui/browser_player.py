@@ -13,9 +13,53 @@ from core.listening_history import history_state, record_confirmation
 _component = components.declare_component("media_play_browser", path=str(Path(__file__).parent / "browser_player"))
 
 
-@st.fragment
+TRANSPORT_KEY = "browser_transport"
+HISTORY_MENU = "📊 Histórico"
+
+
+def handle_browser_event():
+    """Aplicar o evento do componente antes do rerun que ele dispara.
+
+    O componente fica fora de st.fragment: dentro de um fragmento, reruns
+    completos podem fazer o Streamlit recriar o iframe e o elemento de áudio.
+    Tratar o evento no callback evita um segundo rerun só para refletir o estado.
+    """
+    event = st.session_state.get(TRANSPORT_KEY)
+    if not isinstance(event, dict) or event.get("sequence") == st.session_state.get("audio_event_sequence"):
+        return
+    st.session_state["audio_event_sequence"] = event.get("sequence")
+    player = st.session_state.get("player")
+    if player is None:
+        return
+    select_user(st.session_state.get("identity"))
+    _record_history(event.get("history", []))
+    player.apply_browser_feedback(event)
+
+
+def _record_history(confirmations):
+    if user_directory() is None or not isinstance(confirmations, list):
+        return
+    try:
+        if not history_state()["generation"]:
+            return
+    except ValueError as error:
+        st.session_state["history_error"] = str(error)
+        return
+    acknowledgements = st.session_state.get("history_acknowledgements", [])
+    for confirmation in confirmations[:50]:
+        if not isinstance(confirmation, dict) or not isinstance(confirmation.get("attempt_id"), str):
+            continue
+        try:
+            record_confirmation(confirmation)
+        except ValueError as error:
+            st.session_state["history_error"] = str(error)
+            break
+        if confirmation["attempt_id"] not in acknowledgements:
+            acknowledgements = (acknowledgements + [confirmation["attempt_id"]])[-100:]
+    st.session_state["history_acknowledgements"] = acknowledgements
+
+
 def render_browser_player(player):
-    # A fragment rerun does not execute app.py's authentication/context setup.
     select_user(st.session_state.get("identity"))
     generation = None
     if user_directory() is not None:
@@ -23,6 +67,9 @@ def render_browser_player(player):
             generation = history_state()["generation"]
         except ValueError as error:
             st.error(str(error))
+    error = st.session_state.pop("history_error", None)
+    if error:
+        st.error(error)
     queue = []
     for track in player.queue:
         if not is_local_track(track):
@@ -38,39 +85,17 @@ def render_browser_player(player):
             "src": f"data:{audio_mime_type(path)};base64,{base64.b64encode(content).decode()}",
         })
     track = player.get_current_track()
-    event = _component(
+    _component(
         queue=queue, selected=track["_queue_id"] if track else None,
         queue_version=player.queue_version,
         command=player.command_version, playing=player.is_playing and not player.is_paused,
         action=getattr(player, "last_action", None),
         history_generation=generation,
         history_acknowledgements=st.session_state.get("history_acknowledgements", []),
+        # Confirmações só disparam rerun próprio com a aba Histórico aberta; nas
+        # demais abas seguem no próximo evento de transporte e não fecham editores.
+        history_live=st.session_state.get("navigation_menu") == HISTORY_MENU,
         position=player._paused_at_pos, volume=player.volume,
-        repeat=player.repeat_mode, key="browser_transport", default=None,
+        repeat=player.repeat_mode, key=TRANSPORT_KEY, default=None,
+        on_change=handle_browser_event,
     )
-    if event and event.get("sequence") != st.session_state.get("audio_event_sequence"):
-        st.session_state.audio_event_sequence = event.get("sequence")
-        acknowledgements = st.session_state.get("history_acknowledgements", [])
-        changed = False
-        confirmations = event.get("history", [])
-        if generation and isinstance(confirmations, list):
-            for confirmation in confirmations[:50]:
-                if not isinstance(confirmation, dict) or not isinstance(confirmation.get("attempt_id"), str):
-                    continue
-                try:
-                    record_confirmation(confirmation)
-                except ValueError as error:
-                    st.error(str(error))
-                    break
-                identity = confirmation["attempt_id"]
-                if identity not in acknowledgements:
-                    acknowledgements = (acknowledgements + [identity])[-100:]
-                    changed = True
-            st.session_state.history_acknowledgements = acknowledgements
-        applied = player.apply_browser_feedback(event)
-        if event.get("kind") == "history":
-            # Background confirmations must not close editors elsewhere in the app.
-            if changed and st.session_state.get("navigation_menu") == "📊 Histórico":
-                st.rerun()
-        elif applied or changed:
-            st.rerun()
