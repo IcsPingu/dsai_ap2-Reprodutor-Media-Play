@@ -1,2 +1,4 @@
 -r requirements.txt
 soundfile>=0.13.1
+coverage
+diff-cover

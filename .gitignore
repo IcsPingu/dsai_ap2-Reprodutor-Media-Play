@@ -8,3 +8,8 @@ __pycache__/
 storage/private/
 .streamlit/secrets.toml
 artifacts/
+
+# Relatórios de qualidade
+.coverage
+coverage.xml
+report/
