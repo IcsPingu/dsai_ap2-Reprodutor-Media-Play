@@ -23,31 +23,40 @@ ARTIFACTS = Path(tempfile.gettempdir()) / "opencode" / "unified-music-verificati
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
-def choose_rule_option(page, key, label):
-    """Selecionar pelo widget, após salvar entradas de texto que causam rerun."""
-    try:
-        container = page.locator(f".st-key-{key}")
-        widget = container.get_by_role("combobox")
-        expect(widget).to_be_visible()
-        expect(page.get_by_test_id("stApp")).to_have_attribute(
-            "data-test-script-state", "notRunning"
-        )
-        # React Aria usa input de busca. Confirmar a opção real (não apenas texto
-        # digitado) é necessário para enviar o valor ao servidor.
-        widget.fill(label)
-        if widget.get_attribute("aria-expanded") != "true":
-            container.locator('button[aria-haspopup="listbox"]').click()
-        expect(page.get_by_role("option", name=label, exact=True)).to_be_visible()
-        widget.press("ArrowDown")
-        widget.press("Enter")
-        expect(widget).to_have_value(label)
-        expect(page.get_by_test_id("stApp")).to_have_attribute(
-            "data-test-script-state", "notRunning"
-        )
-    except Exception:
-        page.screenshot(path=str(ARTIFACTS / "failure.png"), full_page=True)
-        (ARTIFACTS / "failure.html").write_text(page.content(), encoding="utf-8")
-        raise
+def choose_rule_option(page, key, label, attempts=3):
+    """Selecionar pelo widget, após salvar entradas de texto que causam rerun.
+
+    Confirmações de escuta do histórico disparam reruns que podem fechar o
+    dropdown no meio da seleção; por isso a escolha é repetida algumas vezes.
+    """
+    container = page.locator(f".st-key-{key}")
+    widget = container.get_by_role("combobox")
+    for attempt in range(attempts):
+        try:
+            expect(widget).to_be_visible()
+            expect(page.get_by_test_id("stApp")).to_have_attribute(
+                "data-test-script-state", "notRunning"
+            )
+            # React Aria usa input de busca. Confirmar a opção real (não apenas texto
+            # digitado) é necessário para enviar o valor ao servidor.
+            widget.fill(label)
+            if widget.get_attribute("aria-expanded") != "true":
+                container.locator('button[aria-haspopup="listbox"]').click()
+            expect(page.get_by_role("option", name=label, exact=True)).to_be_visible()
+            widget.press("ArrowDown")
+            widget.press("Enter")
+            expect(widget).to_have_value(label)
+            expect(page.get_by_test_id("stApp")).to_have_attribute(
+                "data-test-script-state", "notRunning"
+            )
+            return
+        except Exception:
+            if attempt + 1 < attempts:
+                page.keyboard.press("Escape")
+                continue
+            page.screenshot(path=str(ARTIFACTS / "failure.png"), full_page=True)
+            (ARTIFACTS / "failure.html").write_text(page.content(), encoding="utf-8")
+            raise
 
 
 def main():

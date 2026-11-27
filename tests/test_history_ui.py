@@ -81,7 +81,7 @@ class HistoryUITests(unittest.TestCase):
         self.assertTrue(self.button("Adicionar ao final da fila").disabled)
 
     def test_history_is_available_in_main_app_navigation(self):
-        app = AppTest.from_file("app.py")
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
         app.session_state["identity"] = "alice"
         app.run()
         navigation = next(w for w in app.radio if w.label == "Navegação")
