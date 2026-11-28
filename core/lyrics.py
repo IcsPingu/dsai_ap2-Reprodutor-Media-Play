@@ -163,3 +163,55 @@ def track_lyrics(track):
             if parsed["lines"]:
                 return dict(parsed, source="tag do arquivo")
     return None
+
+
+def format_stamp(seconds):
+    """`[mm:ss.xx]` body for LRC; negatives become zero."""
+    centiseconds = int(round(max(0.0, float(seconds)) * 100))
+    minutes, rest = divmod(centiseconds, 6000)
+    return f"{minutes:02d}:{rest // 100:02d}.{rest % 100:02d}"
+
+
+def parse_stamp(text):
+    """Seconds from `mm:ss`, `mm:ss.x` or `mm:ss.xx`; ValueError otherwise."""
+    match = re.fullmatch(r"\s*(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\s*", str(text))
+    if not match or int(match.group(2)) > 59:
+        raise ValueError("Use o tempo no formato mm:ss.xx.")
+    return _stamp_seconds(match)
+
+
+def build_lrc(lines, title="", artist=""):
+    """LRC text from [{"time": seconds|None, "text": str}]; untimed lines are kept plain."""
+    output = []
+    if title:
+        output.append(f"[ti:{title}]")
+    if artist:
+        output.append(f"[ar:{artist}]")
+    for line in lines[:MAX_LINES]:
+        text = str(line.get("text", ""))[:MAX_LINE_LENGTH].replace("\n", " ")
+        stamp = line.get("time")
+        output.append(f"[{format_stamp(stamp)}]{text}" if stamp is not None else text)
+    return "\n".join(output) + "\n"
+
+
+def shift_lines(lines, seconds):
+    return [dict(line, time=None if line.get("time") is None else round(max(0.0, line["time"] + seconds), 2))
+            for line in lines]
+
+
+def lines_from_text(text):
+    return [{"time": None, "text": line.strip()} for line in str(text).splitlines() if line.strip()][:MAX_LINES]
+
+
+def apply_stamps(lines, stamps):
+    """Give the first len(stamps) lines the marked times; the rest stay untimed."""
+    result = []
+    for position, line in enumerate(lines):
+        stamp = stamps[position] if position < len(stamps) else None
+        if stamp is not None:
+            try:
+                stamp = round(max(0.0, float(stamp)), 2)
+            except (TypeError, ValueError):
+                stamp = None
+        result.append({"time": stamp, "text": line.get("text", "")})
+    return result

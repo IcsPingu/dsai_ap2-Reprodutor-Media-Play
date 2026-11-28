@@ -256,6 +256,10 @@ if menu == "🎧 Tocando Agora":
                         st.warning("Selecione uma imagem primeiro.")
             from ui.lyrics import render_lyrics_manager
             render_lyrics_manager(current_tr)
+            from ui.lyrics_editor import render_lyrics_editor
+            from ui.bookmarks import render_bookmarks
+            render_lyrics_editor(current_tr)
+            render_bookmarks(player, current_tr)
         from ui.audio_settings import render_audio_settings
         render_audio_settings(next((t for t in st.session_state.library if current_tr and t["id"] == current_tr["id"]), None))
 

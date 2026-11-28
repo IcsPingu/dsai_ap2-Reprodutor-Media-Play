@@ -11,6 +11,12 @@ from core.user_storage import user_directory, select_user
 from core.listening_history import history_state, record_confirmation
 from core.lyrics import track_lyrics
 from core.audio_settings import load_audio_settings, replaygain_db, track_gain
+from core.bookmarks import add_bookmark, load_bookmarks
+from core.lyrics import apply_stamps, build_lrc, save_lyrics
+from core.i18n import t
+from ui.player_texts import player_labels
+
+SYNC_KEY = "lyrics_sync_job"
 
 _component = components.declare_component("media_play_browser", path=str(Path(__file__).parent / "browser_player"))
 
@@ -60,6 +66,26 @@ def handle_browser_event():
     _record_history(event.get("history", []))
     if player.apply_browser_feedback(event):
         _save_podcast_progress(player, event)
+    _handle_extra(event)
+
+
+def _handle_extra(event):
+    """Marcadores e letras sincronizadas enviados pelo componente."""
+    kind = event.get("kind")
+    try:
+        if kind == "bookmark" and isinstance(event.get("bookmark"), dict):
+            mark = event["bookmark"]
+            add_bookmark(str(mark.get("track_id", "")), mark.get("position"))
+            st.session_state["player_notice"] = t("Marcador salvo.")
+        elif kind in ("lyrics_sync", "lyrics_sync_cancel"):
+            job = st.session_state.pop(SYNC_KEY, None)
+            stamps = (event.get("lyrics_sync") or {}).get("stamps")
+            if kind == "lyrics_sync" and job and isinstance(stamps, list):
+                lines = apply_stamps(job["lines"], stamps[:len(job["lines"])])
+                save_lyrics(job["track_id"], build_lrc(lines))
+                st.session_state["player_notice"] = t("Letra sincronizada salva.")
+    except ValueError as error:
+        st.session_state["history_error"] = t(str(error))
 
 
 def _record_history(confirmations):
@@ -96,7 +122,11 @@ def render_browser_player(player):
     error = st.session_state.pop("history_error", None)
     if error:
         st.error(error)
+    notice = st.session_state.pop("player_notice", None)
+    if notice:
+        st.toast(notice)
     queue = []
+    marks = load_bookmarks()
     # Ganhos editados na biblioteca valem também para faixas já na fila.
     library = {item["id"]: item for item in st.session_state.get("library") or []}
     for track in player.queue:
@@ -114,6 +144,7 @@ def render_browser_player(player):
             "lyrics": track_lyrics(dict(track, filepath=path)),
             "gain_db": track_gain(library.get(track["id"], track)),
             "replaygain": replaygain_db(path),
+            "bookmarks": [item.get("position", 0) for item in marks.get(track["id"], [])],
         })
     track = player.get_current_track()
     _component(
@@ -127,7 +158,28 @@ def render_browser_player(player):
         # demais abas seguem no próximo evento de transporte e não fecham editores.
         history_live=st.session_state.get("navigation_menu") == HISTORY_MENU,
         audio_settings=load_audio_settings(),
+        labels=player_labels(),
+        lyrics_sync=_sync_request(),
         position=player._paused_at_pos, volume=player.volume,
         repeat=player.repeat_mode, key=TRANSPORT_KEY, default=None,
         on_change=handle_browser_event,
     )
+
+
+def _sync_request():
+    job = st.session_state.get(SYNC_KEY)
+    if not job:
+        return None
+    return {"token": job["token"], "track_id": job["track_id"], "lines": [line["text"] for line in job["lines"]]}
+
+
+def start_lyrics_sync(track_id, lines):
+    """Ativar o modo sincronizar no player para as linhas informadas."""
+    import uuid
+    if not lines:
+        raise ValueError("Escreva ou cole a letra antes de sincronizar.")
+    st.session_state[SYNC_KEY] = {"token": uuid.uuid4().hex, "track_id": track_id, "lines": list(lines)}
+
+
+def cancel_lyrics_sync():
+    st.session_state.pop(SYNC_KEY, None)
