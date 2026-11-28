@@ -23,16 +23,31 @@ def check_lyrics(frame, audio):
     assert audio.evaluate('() => audioGraph === null')
 
 
+def _apply_bass_preset(page, audio, attempts=3):
+    """Reruns do player podem fechar o dropdown ou descartar um clique; repetir."""
+    from browser_flow import choose_rule_option
+    ready = expect(page.get_by_test_id('stApp'))
+    for attempt in range(attempts):
+        choose_rule_option(page, 'eq_preset', 'Graves')
+        normalize = page.get_by_role('checkbox', name='Normalizar volume entre faixas')
+        if not normalize.is_checked():
+            page.get_by_text('Normalizar volume entre faixas', exact=True).click()
+        ready.to_have_attribute('data-test-script-state', 'notRunning')
+        page.get_by_role('button', name='Aplicar ajustes de áudio').click()
+        applied = audio.evaluate('''async () => {
+            for(let i=0;i<100 && !(audioGraph && audioGraph.filters[0].gain.value===6 && settings.normalize);i++)
+                await new Promise(r=>setTimeout(r,50));
+            return Boolean(audioGraph && settings.normalize);
+        }''')
+        if applied:
+            return
+    raise AssertionError('Equalizer settings were not applied')
+
+
 def check_equalizer(page, audio):
     page.get_by_text('🎧 Tocando Agora', exact=True).click()
     page.get_by_text('🎚️ Equalizador e volume').click()
-    page.get_by_label('Predefinição').click()
-    page.get_by_role('option', name='Graves', exact=True).click()
-    page.get_by_text('Normalizar volume entre faixas', exact=True).click()
-    page.get_by_role('button', name='Aplicar ajustes de áudio').click()
-    audio.evaluate('''async () => {
-        for(let i=0;i<100 && !(audioGraph && audioGraph.filters[0].gain.value===6);i++) await new Promise(r=>setTimeout(r,50));
-    }''')
+    _apply_bass_preset(page, audio)
     assert audio.evaluate('() => audioGraph !== null && audioGraph.filters.length === 5'), 'Equalizer graph missing'
     assert audio.evaluate('() => audioGraph.filters[0].gain.value === 6 && audioGraph.filters[4].type === "highshelf"')
     audio.evaluate('(a) => {a.currentTime=3; a.play();}')
