@@ -14,7 +14,7 @@ def render_playlist_export(playlist, tracks):
         column.download_button(
             f"⬇ {kind.upper()}", export_playlist(playlist["name"], tracks, kind),
             file_name=f"{safe}.{kind}", mime=MIME[kind], key=f"export_{kind}_{playlist['id']}",
-            use_container_width=True,
+            width="stretch",
         )
 
 
@@ -42,4 +42,4 @@ def render_playlist_import(library):
             if missing:
                 st.warning(f"{len(missing)} entrada(s) sem correspondência na biblioteca:")
                 st.dataframe([{"Título": e.get("title", ""), "Artista": e.get("artist", ""), "Local": e.get("location", "")}
-                              for e in missing[:200]], hide_index=True, use_container_width=True)
+                              for e in missing[:200]], hide_index=True, width="stretch")

@@ -5,7 +5,7 @@ from core.lyrics import delete_lyrics, save_lyrics, track_lyrics
 
 
 def render_lyrics_manager(track):
-    with st.popover("📝 Letra desta música", use_container_width=True):
+    with st.popover("📝 Letra desta música", width="stretch"):
         lyrics = track_lyrics(track)
         if lyrics:
             kind = "sincronizada" if lyrics["synced"] else "sem tempo"

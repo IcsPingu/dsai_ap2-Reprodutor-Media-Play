@@ -86,6 +86,7 @@ def record_confirmation(confirmation):
         "title": str(track.get("title", "Sem título")),
         "artist": str(track.get("artist", "Artista Desconhecido")),
         "album": str(track.get("album", "Album Desconhecido")),
+        "duration": duration_seconds(track),
         "played_at": datetime.now(timezone.utc).isoformat(),
     })
     atomic_json(history_path(), state)
