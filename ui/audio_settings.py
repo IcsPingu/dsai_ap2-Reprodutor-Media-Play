@@ -1,0 +1,46 @@
+"""Equalizer, normalization, fade and per-track gain controls."""
+
+import streamlit as st
+from core.audio_settings import (
+    BAND_LABELS, PRESETS, load_audio_settings, preset_name, save_audio_settings,
+    set_track_gain, track_gain,
+)
+from core.library import load_library
+
+
+def _apply_preset():
+    values = PRESETS.get(st.session_state.get("eq_preset"))
+    if values:
+        for label, value in zip(BAND_LABELS, values):
+            st.session_state[f"eq_{label}"] = float(value)
+
+
+def render_audio_settings(track):
+    settings = load_audio_settings()
+    with st.expander("🎚️ Equalizador e volume"):
+        presets = list(PRESETS) + ["Personalizado"]
+        current = preset_name(settings["eq"])
+        st.selectbox("Predefinição", presets, index=presets.index(current), key="eq_preset", on_change=_apply_preset)
+        with st.form("audio_settings_form"):
+            columns = st.columns(len(BAND_LABELS))
+            eq = []
+            for column, label, value in zip(columns, BAND_LABELS, settings["eq"]):
+                st.session_state.setdefault(f"eq_{label}", value)
+                with column:
+                    eq.append(st.slider(label, -12.0, 12.0, step=0.5, key=f"eq_{label}"))
+            normalize = st.checkbox("Normalizar volume entre faixas", value=settings["normalize"],
+                                    help="Usa ReplayGain da tag ou mede o volume da faixa no navegador.")
+            fade = st.slider("Transição suave entre faixas (s)", 0.0, 12.0, settings["fade_seconds"], 0.5)
+            if st.form_submit_button("Aplicar ajustes de áudio"):
+                save_audio_settings({"eq": eq, "normalize": normalize, "fade_seconds": fade})
+                st.toast("Ajustes de áudio aplicados.")
+                st.rerun()
+        st.caption("A transição abaixa o volume no fim da faixa e sobe no início da próxima, sem sobrepor as duas.")
+        if track:
+            gain = st.slider(f"Ganho desta faixa: {track.get('title', '')} (dB)", -12.0, 12.0,
+                             track_gain(track), 0.5, key=f"track_gain_{track['id']}")
+            if st.button("Salvar ganho da faixa", key=f"save_gain_{track['id']}"):
+                set_track_gain(track["id"], gain)
+                st.session_state.library = load_library()
+                st.toast("Ganho da faixa salvo.")
+                st.rerun()

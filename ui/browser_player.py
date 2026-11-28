@@ -10,6 +10,7 @@ from core.sources import is_local_track
 from core.user_storage import user_directory, select_user
 from core.listening_history import history_state, record_confirmation
 from core.lyrics import track_lyrics
+from core.audio_settings import load_audio_settings, replaygain_db, track_gain
 
 _component = components.declare_component("media_play_browser", path=str(Path(__file__).parent / "browser_player"))
 
@@ -72,6 +73,8 @@ def render_browser_player(player):
     if error:
         st.error(error)
     queue = []
+    # Ganhos editados na biblioteca valem também para faixas já na fila.
+    library = {item["id"]: item for item in st.session_state.get("library") or []}
     for track in player.queue:
         if not is_local_track(track):
             continue
@@ -85,6 +88,8 @@ def render_browser_player(player):
             "entry_id": track["_queue_id"], "duration": track.get("duration", 0),
             "src": f"data:{audio_mime_type(path)};base64,{base64.b64encode(content).decode()}",
             "lyrics": track_lyrics(dict(track, filepath=path)),
+            "gain_db": track_gain(library.get(track["id"], track)),
+            "replaygain": replaygain_db(path),
         })
     track = player.get_current_track()
     _component(
@@ -97,6 +102,7 @@ def render_browser_player(player):
         # Confirmações só disparam rerun próprio com a aba Histórico aberta; nas
         # demais abas seguem no próximo evento de transporte e não fecham editores.
         history_live=st.session_state.get("navigation_menu") == HISTORY_MENU,
+        audio_settings=load_audio_settings(),
         position=player._paused_at_pos, volume=player.volume,
         repeat=player.repeat_mode, key=TRANSPORT_KEY, default=None,
         on_change=handle_browser_event,
