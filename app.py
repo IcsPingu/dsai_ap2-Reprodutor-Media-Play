@@ -561,12 +561,17 @@ elif menu == "📁 Importar Áudios":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
     st.subheader(t("📁 Importar Músicas e Links"))
 
-    tab_upload, tab_folder, tab_link, tab_radio = st.tabs([
+    tab_upload, tab_folder, tab_link, tab_radio, tab_library = st.tabs([
         t("🎵 Selecionar Arquivos de áudio (Explorador)"),
         t("📂 Escanear Pasta Inteira"),
         t("🔗 Link de Plataforma"),
         t("📻 Rádio online"),
+        t("🗂️ iTunes / Rhythmbox"),
     ])
+
+    with tab_library:
+        from ui.library_import import render_library_import
+        render_library_import()
 
     with tab_radio:
         from ui.radio import render_radio_import

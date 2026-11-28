@@ -8,8 +8,10 @@ Data: 2026-11-28
   número de reproduções, última reprodução, favoritos e playlists.
 - Correspondência com a biblioteca atual pela mesma regra do importador de playlists
   (caminho com mapeamento, nome do arquivo, título + artista).
-- Aplica nota e favoritos às faixas encontradas, cria as playlists e (opcional) adiciona as
-  reproduções como histórico importado (`source: "import"`), sem duplicar ao importar de novo.
+- Aplica nota e favoritos às faixas encontradas e cria as playlists (sem repetir ao importar
+  de novo). As reproduções viram `imported_plays` e `imported_last_played` na faixa: não são
+  criados eventos de histórico, para não inventar datas.
+- Rhythmbox: `rhythmdb.xml` (faixas) e, opcionalmente, `playlists.xml` (playlists estáticas).
 - Limites: 20 MB, 50.000 faixas; XML com DOCTYPE externo/entidades é recusado.
 
 ## Critérios de aceite
