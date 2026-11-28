@@ -1,0 +1,61 @@
+"""Gettext-style translations: the Portuguese text is the key, catalogs live in locales/."""
+
+from contextvars import ContextVar
+from functools import lru_cache
+import json
+from pathlib import Path
+import string
+
+LOCALES = Path(__file__).resolve().parents[1] / "locales"
+SOURCE = "pt"
+LANGUAGES = {
+    "pt": "Português (Brasil)", "en": "English", "es": "Español", "fr": "Français",
+    "it": "Italiano", "de": "Deutsch", "nl": "Nederlands", "pl": "Polski", "ru": "Русский",
+    "tr": "Türkçe", "ja": "日本語", "zh": "中文（简体）", "ko": "한국어",
+}
+_language = ContextVar("language", default=SOURCE)
+
+
+@lru_cache(maxsize=None)
+def catalog(code):
+    if code == SOURCE:
+        return {}
+    path = LOCALES / f"{code}.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {key: value for key, value in data.items() if isinstance(key, str) and isinstance(value, str)}
+
+
+def set_language(code):
+    return _language.set(code if code in LANGUAGES else SOURCE)
+
+
+def current_language():
+    return _language.get()
+
+
+def placeholders(text):
+    return {name for _, name, _, _ in string.Formatter().parse(text) if name}
+
+
+def t(text, **values):
+    """Translate `text` to the current language; missing entries fall back to Portuguese."""
+    translated = catalog(_language.get()).get(text, text)
+    if not values:
+        return translated
+    try:
+        return translated.format(**values)
+    except (KeyError, IndexError, ValueError):
+        return text.format(**values)
+
+
+def best_language(accept_language):
+    """Pick a supported language from an Accept-Language header value."""
+    for part in str(accept_language or "").split(","):
+        code = part.split(";")[0].strip().lower()
+        for candidate in (code, code.split("-")[0]):
+            if candidate in LANGUAGES:
+                return candidate
+    return SOURCE
