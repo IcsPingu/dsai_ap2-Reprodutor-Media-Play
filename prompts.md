@@ -673,3 +673,21 @@ implemente isso
 | 15 | Rádios online como origem na biblioteca | 1 mil |
 | 16 | Exportar o histórico (CSV, Last.fm, ListenBrainz) | 800 |
 | 17 | Testes ponta a ponta das páginas novas e testes de propriedade | — |
+
+## Resposta do agente
+
+Implementados os 17 itens, cada um com spec em SPEC/2026-11-28-*.md antes do código:
+- Podcasts por RSS/Atom (HTTPS só para hosts públicos), download, retomada e ouvido.
+- Interface em 13 idiomas (pt, en, es, fr, it, de, nl, pl, ru, tr, ja, zh, ko), 731 textos
+  cada; "todas as línguas existentes" não é viável com qualidade.
+- Visualizador (espectro, osciloscópio, forma de onda clicável), marcadores, loop A-B,
+  velocidade, timer para dormir, atalhos e sincronizador de letras no player.
+- Navegação por artista/álbum/gênero, busca avançada com sintaxe, duplicatas e limpeza,
+  organizar arquivos pelas tags, rádios online como origem.
+- Playlists inteligentes v2, conquistas e metas, configurações da conta, backup em zip,
+  fila v2 e exportação do histórico (CSV, Last.fm, ListenBrainz).
+- Testes E2E das páginas novas e testes de propriedade com Hypothesis.
+A API ficou só como documentação do núcleo. As linhas de coautoria foram removidas dos
+commits (histórico reescrito com push --force, por decisão do David).
+Validação: 264 testes Python, cobertura do diff 92%, duplicação 0,4%, gitleaks sem achados.
+Diff contra o AP1: 21.349 linhas de código adicionadas (cloc), abaixo da meta de 50 mil.

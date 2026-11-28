@@ -344,6 +344,61 @@ restaurado se algo falhar. **🏷️ Editar tags em lote** altera várias faixas
 **🔄 Reler tags do arquivo** traz de volta o que está gravado.
 Especificação: [Edição de tags](SPEC/2026-11-28-edicao-tags.md).
 
+## Podcasts
+
+A aba **🎙️ Podcasts** assina feeds RSS/Atom por HTTPS (o servidor só acessa hosts
+públicos), baixa episódios MP3/M4A/OGG, retoma de onde você parou e marca como ouvido
+perto do fim ou manualmente. Especificação: [Podcasts](SPEC/2026-11-28-podcasts-rss.md).
+
+## Idiomas
+
+A interface está em 13 idiomas: português, inglês, espanhol, francês, italiano, alemão,
+holandês, polonês, russo, turco, japonês, chinês simplificado e coreano. O seletor fica na
+barra lateral; o padrão segue o navegador e pode ser salvo nas Configurações. Os catálogos
+estão em `locales/`; `python scripts/i18n_extract.py --missing` mostra o que falta
+traduzir. Especificação: [Idiomas](SPEC/2026-11-28-idiomas.md).
+
+## Player: visualizador, controles e letras
+
+Em **🎚️ Equalizador e volume** escolha o visualizador (espectro, osciloscópio ou ambos);
+a forma de onda da faixa é clicável. O player tem marcadores, loop A-B, velocidade de
+0,5× a 2×, timer para dormir e atalhos de teclado (`?` mostra a lista). Em **✍️ Editar e
+sincronizar letra**, edite os tempos ou use **🎯 Sincronizar no player** para marcar cada
+verso tocando a música. Especificações: [Visualizador](SPEC/2026-11-28-visualizador.md),
+[Controles](SPEC/2026-11-28-controles-player.md) e
+[Sincronizador](SPEC/2026-11-28-sincronizador-letras.md).
+
+## Biblioteca: navegação, busca e organização
+
+A Biblioteca exibe Lista, Artistas, Álbuns ou Gêneros com grade de capas. A busca aceita
+sintaxe avançada (`artist:"pink floyd" year:1970..1979 -genre:jazz OR fav:sim`). A aba
+**🧹 Organizar** encontra duplicatas, limpa registros e arquivos órfãos e renomeia arquivos
+pelas tags com prévia. Rádios online entram como origem própria, com player separado.
+Especificações: [Navegação](SPEC/2026-11-28-navegacao-biblioteca.md),
+[Busca](SPEC/2026-11-28-busca-avancada.md), [Duplicatas](SPEC/2026-11-28-duplicatas-limpeza.md),
+[Organizar](SPEC/2026-11-28-organizar-arquivos.md) e [Rádios](SPEC/2026-11-28-radios-online.md).
+
+## Playlists, fila, histórico e conta
+
+Playlists inteligentes aceitam subgrupos E/OU e regras pelo histórico (reproduções,
+última reprodução, nunca tocada). A fila pode virar playlist e é restaurada pausada no
+próximo login. O Histórico exporta CSV, CSV para importadores do Last.fm e JSON do
+ListenBrainz; a Retrospectiva mostra conquistas e metas semanais. Em **⚙️ Configurações**
+há preferências, troca de senha, exclusão da conta, uso de espaço e backup/restauração em
+zip. Especificações: [v2](SPEC/2026-11-28-playlists-inteligentes-v2.md),
+[Fila](SPEC/2026-11-28-fila-v2.md), [Exportar](SPEC/2026-11-28-exportar-historico.md),
+[Conquistas](SPEC/2026-11-28-conquistas-metas.md),
+[Configurações](SPEC/2026-11-28-configuracoes-conta.md) e [Backup](SPEC/2026-11-28-backup-conta.md).
+
+## Testes
+
+```bash
+python -m unittest discover -s tests          # unitários, AppTest e Hypothesis
+python tests/browser_check.py                 # player no navegador (Playwright)
+python tests/browser_flow.py                  # fluxo de contas, links e playlists
+python tests/browser_pages.py                 # páginas novas e troca de idioma
+```
+
 ## Documentação do núcleo (para desenvolvimento)
 
 O produto é o app Streamlit. A pasta `api/` não faz parte dele: é uma referência técnica
