@@ -23,6 +23,19 @@ ARTIFACTS = Path(tempfile.gettempdir()) / "opencode" / "unified-music-verificati
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
+def open_tab(page, name, content, attempts=3):
+    """Clicar na guia depois do rerun da navegação; repetir se o clique se perder."""
+    for attempt in range(attempts):
+        expect(page.get_by_test_id("stApp")).to_have_attribute("data-test-script-state", "notRunning")
+        page.get_by_role("tab", name=name).click()
+        try:
+            expect(content).to_be_visible(timeout=5000)
+            return
+        except AssertionError:
+            if attempt + 1 == attempts:
+                raise
+
+
 def choose_rule_option(page, key, label, attempts=3, reveals=None):
     """Selecionar pelo widget, após salvar entradas de texto que causam rerun.
 
@@ -110,7 +123,7 @@ def main():
                     expect(page.get_by_text("🎧 Tocando Agora", exact=True)).to_be_visible()
                     checks.append("Cadastro/login real com conta temporária")
                     page.get_by_text("📁 Importar Áudios", exact=True).click()
-                    page.get_by_role("tab", name="🔗 Link de Plataforma").click()
+                    open_tab(page, "🔗 Link de Plataforma", page.get_by_label("URL HTTPS da música", exact=True))
                     for link, title in (
                         ("https://open.spotify.com/track/123", "Spotify marker"),
                         ("https://example.org/music/456", "Generic marker"),
@@ -182,7 +195,15 @@ def main():
                     frame = page.frame_locator('iframe[src*="media_play_browser"]')
                     audio = frame.locator("audio")
                     expect(audio).to_be_visible()
-                    audio.evaluate("(audio) => audio.play()")
+                    # O componente pode ainda estar carregando a faixa: esperar e repetir o play.
+                    audio.evaluate("""async (audio) => {
+                        for(let i=0;i<100 && !(audio.src && audio.readyState>=1);i++)
+                            await new Promise(r=>setTimeout(r,50));
+                        for(let i=0;i<5;i++){
+                            try { await audio.play(); break; }
+                            catch(error){ if(error.name!=='AbortError') throw error; await new Promise(r=>setTimeout(r,200)); }
+                        }
+                    }""")
                     audio.evaluate("""async (audio) => {
                         for(let i=0;i<100 && audio.currentTime<.1;i++)
                             await new Promise(r=>setTimeout(r,50));
