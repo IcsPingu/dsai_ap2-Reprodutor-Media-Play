@@ -15,6 +15,7 @@ LANGUAGES = {
 }
 # Idiomas adicionados depois: cada um entra aqui junto com o seu catálogo em locales/.
 EXTRA_LANGUAGES = {
+    "hr": "Hrvatski",
     "bg": "Български",
     "ro": "Română",
     "hu": "Magyar",
