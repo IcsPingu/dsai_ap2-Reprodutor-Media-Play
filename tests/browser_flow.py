@@ -134,7 +134,7 @@ def main():
                         expect(page.get_by_text("Link adicionado à biblioteca!", exact=True)).to_be_visible()
                     checks.append("Cadastro de dois links pela UI")
                     page.get_by_role("tab", name="🎵 Selecionar Arquivos de áudio (Explorador)").click()
-                    page.locator('input[type="file"]').set_input_files(media)
+                    page.locator('input[type="file"][accept*=".mp3"]').set_input_files(media)
                     page.get_by_role("button", name=re.compile("Processar e Importar")).click()
                     expect(page.get_by_text("Total de Faixas:", exact=False)).to_contain_text("5")
                     storage = next((root / "private" / "users").iterdir())
