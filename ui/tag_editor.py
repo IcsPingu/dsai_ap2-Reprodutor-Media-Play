@@ -1,6 +1,7 @@
 """Track editor popover and batch tag editing for the library page."""
 
 import streamlit as st
+from core.i18n import t
 from core.library import load_library, save_custom_cover, update_track_metadata
 from core.sources import is_local_track
 from core.tag_editor import BATCH_FIELDS, LABELS, batch_edit, edit_track, reload_tags
@@ -17,14 +18,14 @@ def _done(message):
 
 def render_track_editor(track):
     identity = track["id"]
-    st.markdown(f"**Editar metadados: {track['title']}**")
+    st.markdown(t("**Editar metadados: {title}**", title=track['title']))
     local = is_local_track(track)
     cover = st.file_uploader("🖼️ Capa (gravada no arquivo):" if local else "🖼️ Alterar Capa:",
                              type=["png", "jpg", "jpeg", "webp"], key=f"edit_cover_{identity}")
     fields = LOCAL_FIELDS if local else EXTERNAL_FIELDS
     values = {field: st.text_input(LABELS[field], value=str(track.get(field, "")), key=f"edit_{field}_{identity}")
               for field in fields}
-    if st.button("Salvar Alterações", key=f"save_edit_{identity}"):
+    if st.button(t("Salvar Alterações"), key=f"save_edit_{identity}"):
         try:
             if local:
                 edit_track(identity, values, cover.getvalue() if cover else None)
@@ -35,32 +36,32 @@ def render_track_editor(track):
                     save_custom_cover(identity, cover)
                 update_track_metadata(identity, values)
         except ValueError as error:
-            st.error(str(error))
+            st.error(t(str(error)))
         else:
-            _done("Tags gravadas no arquivo e na biblioteca. 🎨" if local else "Metadados atualizados.")
-    if local and st.button("🔄 Reler tags do arquivo", key=f"reload_tags_{identity}"):
+            _done(t("Tags gravadas no arquivo e na biblioteca. 🎨") if local else t("Metadados atualizados."))
+    if local and st.button(t("🔄 Reler tags do arquivo"), key=f"reload_tags_{identity}"):
         try:
             reload_tags(identity)
         except ValueError as error:
-            st.error(str(error))
+            st.error(t(str(error)))
         else:
-            _done("Biblioteca atualizada com as tags do arquivo.")
+            _done(t("Biblioteca atualizada com as tags do arquivo."))
 
 
 def render_batch_editor(tracks):
     local = [track for track in tracks if is_local_track(track)]
     if not local:
         return
-    with st.expander("🏷️ Editar tags em lote"):
+    with st.expander(t("🏷️ Editar tags em lote")):
         labels = {track["id"]: f"{track['title']} — {track.get('artist', '')}" for track in local}
-        chosen = st.multiselect("Faixas", list(labels), format_func=labels.get, key="batch_tracks")
-        st.caption("Campos vazios não são alterados.")
+        chosen = st.multiselect(t("Faixas"), list(labels), format_func=labels.get, key="batch_tracks")
+        st.caption(t("Campos vazios não são alterados."))
         values = {field: st.text_input(LABELS[field], key=f"batch_{field}") for field in BATCH_FIELDS}
-        if st.button("Gravar nas faixas selecionadas", disabled=not chosen, key="batch_save"):
+        if st.button(t("Gravar nas faixas selecionadas"), disabled=not chosen, key="batch_save"):
             try:
                 results = batch_edit(chosen, values)
             except ValueError as error:
-                st.error(str(error))
+                st.error(t(str(error)))
                 return
             st.session_state.library = load_library()
             st.session_state.batch_results = results
@@ -68,7 +69,7 @@ def render_batch_editor(tracks):
         results = st.session_state.pop("batch_results", None)
         if results:
             ok = sum(result["ok"] for result in results)
-            st.success(f"{ok} de {len(results)} faixa(s) atualizada(s).")
+            st.success(t("{ok} de {total} faixa(s) atualizada(s).", ok=ok, total=len(results)))
             for result in results:
                 if not result["ok"]:
-                    st.error(f"{labels.get(result['track_id'], result['track_id'])}: {result['message']}")
+                    st.error(f"{labels.get(result['track_id'], result['track_id'])}: {t(result['message'])}")

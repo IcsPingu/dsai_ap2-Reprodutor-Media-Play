@@ -1,16 +1,16 @@
 """Advanced search box helpers for the library page."""
 
 import streamlit as st
-from core.i18n import t
+from core.i18n import N_, t
 from core.search_query import SearchSyntaxError, is_advanced, parse_query, search
 
 EXAMPLES = (
-    ('artist:"pink floyd" year:1970..1979', "Artista e década"),
-    ("genre:rock -artist:queen", "Rock, sem Queen"),
-    ("dur:<3:30 fav:sim", "Favoritas com menos de 3 min 30 s"),
-    ("plays:>=5 OR lyrics:sim", "Ouvidas 5+ vezes ou com letra"),
-    ("source:link platform:spotify", "Links do Spotify"),
-    ("format:flac title:=intro", "FLAC com título exatamente Intro"),
+    ('artist:"pink floyd" year:1970..1979', N_("Artista e década")),
+    ("genre:rock -artist:queen", N_("Rock, sem Queen")),
+    ("dur:<3:30 fav:sim", N_("Favoritas com menos de 3 min 30 s")),
+    ("plays:>=5 OR lyrics:sim", N_("Ouvidas 5+ vezes ou com letra")),
+    ("source:link platform:spotify", N_("Links do Spotify")),
+    ("format:flac title:=intro", N_("FLAC com título exatamente Intro")),
 )
 
 

@@ -3,13 +3,13 @@
 from pathlib import Path
 import streamlit as st
 from core import file_organizer, library_cleanup
-from core.i18n import t
+from core.i18n import N_, t
 from core.library import load_library
 from core.playlist import load_playlists
 
-KINDS = {"content": "Conteúdo idêntico", "song": "Mesma música", "link": "Mesmo link"}
-STATUS = {"move": "Mover", "same": "Já organizado", "conflict": "Mover (nome ajustado)",
-          "outside": "Fora da pasta de mídia", "missing": "Arquivo não encontrado"}
+KINDS = {"content": N_("Conteúdo idêntico"), "song": N_("Mesma música"), "link": N_("Mesmo link")}
+STATUS = {"move": N_("Mover"), "same": N_("Já organizado"), "conflict": N_("Mover (nome ajustado)"),
+          "outside": N_("Fora da pasta de mídia"), "missing": N_("Arquivo não encontrado")}
 
 
 def _refresh():
@@ -60,7 +60,7 @@ def _cleanup():
     covers = library_cleanup.orphan_covers(library)
     loose = library_cleanup.outside_playlists(library, load_playlists())
     columns = st.columns(4)
-    for column, label, items in zip(columns, ("Arquivos ausentes", "Mídia fora da biblioteca", "Capas órfãs", "Fora de playlists"),
+    for column, label, items in zip(columns, (N_("Arquivos ausentes"), N_("Mídia fora da biblioteca"), N_("Capas órfãs"), N_("Fora de playlists")),
                                     (missing, media, covers, loose)):
         column.metric(t(label), len(items))
     if missing:

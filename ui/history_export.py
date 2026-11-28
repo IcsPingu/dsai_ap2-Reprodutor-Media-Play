@@ -2,11 +2,11 @@
 
 import streamlit as st
 from core.history_export import default_range, export, select_events
-from core.i18n import t
+from core.i18n import N_, t
 
-KINDS = {"csv": ("CSV", "csv", "text/csv"), "lastfm": ("Last.fm (CSV para importadores)", "csv", "text/csv"),
+KINDS = {"csv": ("CSV", "csv", "text/csv"), "lastfm": (N_("Last.fm (CSV para importadores)"), "csv", "text/csv"),
          "listenbrainz": ("ListenBrainz (JSON)", "json", "application/json")}
-PERIODS = {"today": "Hoje", "week": "Últimos 7 dias", "all": "Todo o histórico", "range": "Intervalo de datas"}
+PERIODS = {"today": N_("Hoje"), "week": N_("Últimos 7 dias"), "all": N_("Todo o histórico"), "range": N_("Intervalo de datas")}
 
 
 def render_history_export(events, library):

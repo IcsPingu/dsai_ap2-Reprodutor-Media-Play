@@ -6,12 +6,12 @@ from core.i18n import t
 
 
 def render_enqueue_actions(player, track):
-    with st.popover("Adicionar à fila", use_container_width=True):
-        st.caption("Adicionar mantém a música atual. Repetições são permitidas.")
-        if st.button("Tocar depois", key=f"enqueue_next_{track['id']}"):
+    with st.popover(t("Adicionar à fila"), use_container_width=True):
+        st.caption(t("Adicionar mantém a música atual. Repetições são permitidas."))
+        if st.button(t("Tocar depois"), key=f"enqueue_next_{track['id']}"):
             player.enqueue(track, next_up=True)
             st.rerun()
-        if st.button("Adicionar ao final", key=f"enqueue_end_{track['id']}"):
+        if st.button(t("Adicionar ao final"), key=f"enqueue_end_{track['id']}"):
             player.enqueue(track)
             st.rerun()
 
@@ -48,14 +48,14 @@ def _queue_tools(player):
 
 
 def render_queue_editor(player):
-    st.subheader("📋 Fila de Reprodução Atual")
+    st.subheader(t("📋 Fila de Reprodução Atual"))
     _queue_tools(player)
     if not player.queue:
-        st.info("A fila está vazia. Use Adicionar à fila na biblioteca.")
+        st.info(t("A fila está vazia. Use Adicionar à fila na biblioteca."))
         return
-    st.caption("A faixa atual e as anteriores ficam protegidas. Você pode editar as próximas sem interromper o áudio.")
+    st.caption(t("A faixa atual e as anteriores ficam protegidas. Você pode editar as próximas sem interromper o áudio."))
     upcoming = len(player.queue) - player.current_index - 1
-    st.caption(f"{upcoming} próxima(s) · duração estimada: {format_duration(player.upcoming_duration())}")
+    st.caption(t("{count} próxima(s) · duração estimada: {duration}", count=upcoming, duration=format_duration(player.upcoming_duration())))
     from core.preferences import load_preferences
     confirmed = True
     if load_preferences()["confirm_clear_queue"] and upcoming:
@@ -68,22 +68,22 @@ def render_queue_editor(player):
         editable = index > player.current_index
         identity = track["_queue_id"]
         with st.container(border=True):
-            state = "Atual" if active else "Anterior" if index < player.current_index else "Próxima"
-            st.write(f"{index + 1}. {track.get('title', 'Sem título')} — {state}")
+            state = t("Atual") if active else t("Anterior") if index < player.current_index else t("Próxima")
+            st.write(f"{index + 1}. {track.get('title', t('Sem título'))} — {state}")
             st.caption(f"{track.get('artist', '')} · {track.get('duration_str', '00:00')}")
-            if st.button("Tocar esta ocorrência", key=f"queue_play_{identity}"):
+            if st.button(t("Tocar esta ocorrência"), key=f"queue_play_{identity}"):
                 player.play(track)
                 st.rerun()
             first, second, third = st.columns(3)
             with first:
-                if st.button("Subir", key=f"queue_up_{identity}", disabled=not editable or index <= player.current_index + 1):
+                if st.button(t("Subir"), key=f"queue_up_{identity}", disabled=not editable or index <= player.current_index + 1):
                     player.move_queue_entry(index, index - 1)
                     st.rerun()
             with second:
-                if st.button("Descer", key=f"queue_down_{identity}", disabled=not editable or index == len(player.queue) - 1):
+                if st.button(t("Descer"), key=f"queue_down_{identity}", disabled=not editable or index == len(player.queue) - 1):
                     player.move_queue_entry(index, index + 1)
                     st.rerun()
             with third:
-                if st.button("Remover da fila", key=f"queue_remove_{identity}", disabled=not editable):
+                if st.button(t("Remover da fila"), key=f"queue_remove_{identity}", disabled=not editable):
                     player.remove_queue_entry(index)
                     st.rerun()

@@ -2,12 +2,12 @@
 
 from datetime import datetime
 import streamlit as st
-from core.i18n import t
+from core.i18n import N_, t
 from core.listening_history import LOCAL_ZONE
 from core.playback_queue import format_duration
 from core import podcasts
 
-FILTERS = {"Novos": "new", "Em andamento": "in_progress", "Ouvidos": "listened", "Todos": "all"}
+FILTERS = {N_("Novos"): "new", N_("Em andamento"): "in_progress", N_("Ouvidos"): "listened", N_("Todos"): "all"}
 PAGE = 20
 
 

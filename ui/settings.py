@@ -1,11 +1,11 @@
 """Account settings: preferences, password, storage, backup and account deletion."""
 
 import streamlit as st
-from core.i18n import LANGUAGES, t
+from core.i18n import N_, LANGUAGES, t
 from core.preferences import PAGES, load_preferences, save_preferences
 from core.user_storage import change_password, delete_account, select_user, storage_usage
 
-USAGE_LABELS = {"media": "Músicas", "podcasts": "Podcasts", "covers": "Capas", "data": "Dados (JSON, letras)"}
+USAGE_LABELS = {"media": N_("Músicas"), "podcasts": N_("Podcasts"), "covers": N_("Capas"), "data": N_("Dados (JSON, letras)")}
 
 
 def _size(value):

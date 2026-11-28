@@ -3,12 +3,12 @@
 from datetime import datetime
 import streamlit as st
 from core.achievements import GOAL_FIELDS, GOAL_LIMITS, achievements, load_goals, save_goals, week_progress
-from core.i18n import t
+from core.i18n import N_, t
 from core.library import load_library
 from core.listening_history import LOCAL_ZONE
 from core.playlist import load_playlists
 
-GOAL_LABELS = {"plays": "Reproduções por semana", "minutes": "Minutos por semana", "new_artists": "Artistas novos por semana"}
+GOAL_LABELS = {"plays": N_("Reproduções por semana"), "minutes": N_("Minutos por semana"), "new_artists": N_("Artistas novos por semana")}
 
 
 def _date(value):
@@ -24,7 +24,7 @@ def _achievement_grid(items):
     for position, item in enumerate(items):
         with columns[position % 3].container(border=True):
             icon = "🏆" if item["unlocked"] else "🔒"
-            st.markdown(f"{icon} **{t(item['title'])}**")
+            st.markdown(f"{icon} **{t(item['title'], target=item['target'])}**")
             st.caption(t(item["description"]))
             if item["unlocked"]:
                 when = _date(item["unlocked_at"])
