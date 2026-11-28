@@ -336,8 +336,10 @@ elif menu == "📚 Biblioteca de Mídias":
     artists = st.multiselect(t("Artista"), sorted({t.get("artist", "") for t in library if t.get("artist")}), format_func=t)
     albums = st.multiselect(t("Álbum"), sorted({t.get("album", "") for t in library if t.get("album")}), format_func=t)
     favorites = st.checkbox(t("Somente favoritas"))
+    min_rating = st.select_slider(t("Nota mínima"), options=[0, 1, 2, 3, 4, 5], value=0,
+                                  format_func=lambda value: t("Qualquer nota") if not value else "★" * value)
     incomplete = st.checkbox(t("Somente faixas com metadados incompletos"))
-    sort_labels = {N_("Título"): "title", N_("Artista"): "artist", N_("Álbum"): "album", N_("Duração"): "duration", N_("Formato"): "format"}
+    sort_labels = {N_("Título"): "title", N_("Artista"): "artist", N_("Álbum"): "album", N_("Duração"): "duration", N_("Formato"): "format", N_("Nota"): "rating"}
     sort_label = st.selectbox(t("Ordenar por"), list(sort_labels), format_func=t)
     descending = st.checkbox(t("Ordem decrescente"))
     from ui.search_help import advanced_search
@@ -345,7 +347,7 @@ elif menu == "📚 Biblioteca de Mídias":
     filtered_lib = filter_library(
         library, "" if advanced is not None else search_query, formats, artists, albums, favorites, incomplete,
         sort_labels[sort_label], descending,
-        sources=[SOURCE_LABELS[source] for source in sources], platforms=platforms,
+        sources=[SOURCE_LABELS[source] for source in sources], platforms=platforms, min_rating=min_rating,
     )
     if advanced is not None:
         filtered_lib = advanced(filtered_lib)
@@ -390,6 +392,8 @@ elif menu == "📚 Biblioteca de Mídias":
                     st.caption(track_format(track).upper())
                 if missing_metadata(track):
                     st.caption(t("Metadados incompletos: artista ou álbum"))
+                from ui.ratings import render_rating
+                render_rating(track)
                 favorite = bool(track.get("favorite", False))
                 if st.button("Remover favorita" if favorite else "Favoritar", key=f"favorite_{track['id']}"):
                     set_favorite(track["id"], not favorite)

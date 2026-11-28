@@ -45,6 +45,11 @@ def validate_rule(rule):
         if not math.isfinite(value) or value < 0:
             raise ValueError("A duração deve ser finita e não negativa.")
         value = float(value)
+    elif field == "rating":
+        if operator not in ("gte", "lte"):
+            raise ValueError("Operador de nota inválido.")
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 5:
+            raise ValueError("A nota deve ser um número inteiro de 0 a 5.")
     elif field == "plays":
         if operator not in ("gte", "lte"):
             raise ValueError("Operador de reproduções inválido.")
@@ -191,6 +196,9 @@ def rule_matches(track, rule, stats=None, now=None):
         return equal if operator == "equals" else not equal
     if field == "favorite":
         return bool(track.get("favorite", False)) == expected
+    if field == "rating":
+        from core.ratings import track_rating
+        return track_rating(track) >= expected if operator == "gte" else track_rating(track) <= expected
     if field == "missing_metadata":
         return missing_metadata(track) == expected
     if not is_local_track(track):

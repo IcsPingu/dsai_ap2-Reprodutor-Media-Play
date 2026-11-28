@@ -10,6 +10,11 @@ def normalized(value):
     return "".join(c for c in value if not unicodedata.combining(c)).casefold().strip()
 
 
+def _rating(track):
+    value = track.get("rating", 0)
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 5 else 0
+
+
 def track_format(track):
     if not is_local_track(track):
         return ""
@@ -20,8 +25,8 @@ def missing_metadata(track):
     return any(not normalized(track.get(field, "")) or "desconhecido" in normalized(track.get(field, "")) for field in ("artist", "album"))
 
 
-def filter_library(tracks, query="", formats=(), artists=(), albums=(), favorites=False, incomplete=False, sort="title", descending=False, sources=(), platforms=()):
-    if sort not in ("title", "artist", "album", "duration", "format"):
+def filter_library(tracks, query="", formats=(), artists=(), albums=(), favorites=False, incomplete=False, sort="title", descending=False, sources=(), platforms=(), min_rating=0):
+    if sort not in ("title", "artist", "album", "duration", "format", "rating"):
         raise ValueError("Ordenação inválida")
     result = []
     search = normalized(query)
@@ -43,10 +48,14 @@ def filter_library(tracks, query="", formats=(), artists=(), albums=(), favorite
             continue
         if incomplete and not missing_metadata(track):
             continue
+        if min_rating and _rating(track) < min_rating:
+            continue
         result.append(track)
     def order(track):
         if sort == "duration":
             return float(track.get("duration", 0)), normalized(track.get("title", ""))
+        if sort == "rating":
+            return _rating(track), normalized(track.get("title", ""))
         value = track_format(track) if sort == "format" else track.get(sort, "")
         return normalized(value), normalized(track.get("title", ""))
     return sorted(result, key=order, reverse=descending)

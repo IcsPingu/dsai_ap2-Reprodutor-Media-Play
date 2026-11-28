@@ -20,9 +20,10 @@ FIELDS = {
     "platform": "platform", "plataforma": "platform",
     "plays": "plays", "reproducoes": "plays", "reproduções": "plays",
     "lyrics": "lyrics", "letra": "lyrics",
+    "rating": "rating", "nota": "rating", "stars": "rating", "estrelas": "rating",
 }
 TEXT = ("title", "artist", "album", "genre", "platform")
-NUMBERS = ("year", "duration", "plays")
+NUMBERS = ("year", "duration", "plays", "rating")
 BOOLEANS = ("favorite", "lyrics")
 TRUE = {"sim", "s", "yes", "y", "true", "1"}
 FALSE = {"nao", "não", "n", "no", "false", "0"}
@@ -163,6 +164,9 @@ def _actual(track, field, context):
         return duration_seconds(track) if is_local_track(track) else None
     if field == "plays":
         return context.get("plays", {}).get(track.get("id"), 0)
+    if field == "rating":
+        from core.ratings import track_rating
+        return track_rating(track)
     if field == "favorite":
         return bool(track.get("favorite", False))
     if field == "lyrics":

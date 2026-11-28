@@ -17,7 +17,7 @@ FIELDS = {
     N_("Gênero"): "genre", N_("Formato"): "format", N_("Duração"): "duration",
     N_("Favorita"): "favorite", N_("Metadados incompletos"): "missing_metadata",
     N_("Origem"): "source_type", N_("Plataforma"): "platform",
-    N_("Reproduções"): "plays", N_("Última reprodução"): "last_played_days", N_("Nunca tocada"): "never_played",
+    N_("Nota (estrelas)"): "rating", N_("Reproduções"): "plays", N_("Última reprodução"): "last_played_days", N_("Nunca tocada"): "never_played",
 }
 MAX_SUBGROUPS = 5
 SORTS = {N_("Título"): "title", N_("Artista"): "artist", N_("Álbum"): "album", N_("Duração"): "duration", N_("Formato"): "format"}
@@ -39,7 +39,11 @@ def rule_editor(prefix, index, initial):
     field = FIELDS[label]
     key = f"{base}_{field}"
     original = initial if initial.get("field") == field else {}
-    if field == "plays":
+    if field == "rating":
+        operators = {N_("No mínimo"): "gte", N_("No máximo"): "lte"}
+        value = int(st.number_input(t("Estrelas (0 a 5)"), min_value=0, max_value=5,
+                                    value=int(original.get("value", 4)), step=1, key=f"{key}_value"))
+    elif field == "plays":
         operators = {N_("No mínimo"): "gte", N_("No máximo"): "lte"}
         value = int(st.number_input(t("Número de reproduções"), min_value=0, max_value=100000,
                                     value=int(original.get("value", 5)), step=1, key=f"{key}_value"))

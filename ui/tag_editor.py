@@ -23,7 +23,7 @@ def render_track_editor(track):
     cover = st.file_uploader("🖼️ Capa (gravada no arquivo):" if local else "🖼️ Alterar Capa:",
                              type=["png", "jpg", "jpeg", "webp"], key=f"edit_cover_{identity}")
     fields = LOCAL_FIELDS if local else EXTERNAL_FIELDS
-    values = {field: st.text_input(LABELS[field], value=str(track.get(field, "")), key=f"edit_{field}_{identity}")
+    values = {field: st.text_input(t(LABELS[field]), value=str(track.get(field, "")), key=f"edit_{field}_{identity}")
               for field in fields}
     if st.button(t("Salvar Alterações"), key=f"save_edit_{identity}"):
         try:
@@ -56,9 +56,18 @@ def render_batch_editor(tracks):
         labels = {track["id"]: f"{track['title']} — {track.get('artist', '')}" for track in local}
         chosen = st.multiselect(t("Faixas"), list(labels), format_func=labels.get, key="batch_tracks")
         st.caption(t("Campos vazios não são alterados."))
-        values = {field: st.text_input(LABELS[field], key=f"batch_{field}") for field in BATCH_FIELDS}
+        values = {field: st.text_input(t(LABELS[field]), key=f"batch_{field}") for field in BATCH_FIELDS}
+        rating = st.selectbox(t("Nota"), [None, 0, 1, 2, 3, 4, 5], key="batch_rating",
+                              format_func=lambda value: t("Não alterar") if value is None else ("★" * value or t("Sem nota")))
         if st.button(t("Gravar nas faixas selecionadas"), disabled=not chosen, key="batch_save"):
             try:
+                if rating is not None:
+                    from core.ratings import set_ratings
+                    set_ratings(chosen, rating)
+                if not any(value.strip() for value in values.values()):
+                    st.session_state.library = load_library()
+                    st.toast(t("Nota aplicada às faixas selecionadas."))
+                    st.rerun()
                 results = batch_edit(chosen, values)
             except ValueError as error:
                 st.error(t(str(error)))
