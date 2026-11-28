@@ -16,6 +16,26 @@ def render_enqueue_actions(player, track):
             st.rerun()
 
 
+def _reorder_upcoming(player, mode):
+    """Reordenar só as próximas faixas; a atual e as anteriores ficam como estão."""
+    from collections import Counter
+    from core.smart_shuffle import by_bpm, smart_shuffle
+    start = player.current_index + 1
+    upcoming = player.queue[start:]
+    lookup = {track["id"]: track for track in st.session_state.get("library") or []}
+    enriched = [dict(entry, bpm=lookup.get(entry["id"], entry).get("bpm")) for entry in upcoming]
+    if mode == "shuffle":
+        from core.playlist import account_events
+        plays = Counter(event["track_id"] for event in account_events())
+        ordered = smart_shuffle(enriched, plays=plays, favor_unplayed=True)
+    else:
+        ordered = by_bpm(enriched, descending=mode == "bpm_down")
+    entries = {entry["_queue_id"]: entry for entry in upcoming}
+    player.queue[start:] = [entries[entry["_queue_id"]] for entry in ordered]
+    player._queue_changed()
+    st.rerun()
+
+
 def _queue_tools(player):
     restored = st.session_state.get("queue_restored")
     if restored:
@@ -32,6 +52,15 @@ def _queue_tools(player):
             clear_last_queue()
             st.session_state.pop("queue_restored", None)
             st.rerun()
+    if len(player.queue) - player.current_index - 1 > 1:
+        first, second, third = st.columns(3)
+        if first.button(t("🔀 Embaralhar inteligente"), key="queue_smart_shuffle",
+                        help=t("Evita o mesmo artista e álbum em sequência; prioriza as menos tocadas.")):
+            _reorder_upcoming(player, "shuffle")
+        if second.button(t("🐢 BPM crescente"), key="queue_bpm_up"):
+            _reorder_upcoming(player, "bpm_up")
+        if third.button(t("🐇 BPM decrescente"), key="queue_bpm_down"):
+            _reorder_upcoming(player, "bpm_down")
     if player.queue:
         with st.popover(t("💾 Salvar fila como playlist")):
             name = st.text_input(t("Nome da playlist"), key="queue_playlist_name", max_chars=100)

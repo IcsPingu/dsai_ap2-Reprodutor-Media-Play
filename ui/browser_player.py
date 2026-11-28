@@ -72,6 +72,7 @@ def handle_browser_event():
 def _handle_extra(event):
     """Marcadores e letras sincronizadas enviados pelo componente."""
     kind = event.get("kind")
+    _save_bpm(event.get("bpm_measure"))
     try:
         if kind == "bookmark" and isinstance(event.get("bookmark"), dict):
             mark = event["bookmark"]
@@ -145,6 +146,7 @@ def render_browser_player(player):
             "gain_db": track_gain(library.get(track["id"], track)),
             "replaygain": replaygain_db(path),
             "bookmarks": [item.get("position", 0) for item in marks.get(track["id"], [])],
+            "bpm": library.get(track["id"], track).get("bpm"),
         })
     _remember_queue(player)
     track = player.get_current_track()
@@ -211,3 +213,16 @@ def _player_theme():
     colors = player_theme(preferences["theme"])
     colors["reduce_motion"] = preferences["reduce_motion"]
     return colors
+
+
+def _save_bpm(measure):
+    """BPM medido no navegador; nunca substitui um valor digitado pelo usuário."""
+    if not isinstance(measure, dict):
+        return
+    from core.smart_shuffle import set_bpm
+    try:
+        if set_bpm(str(measure.get("track_id", "")), measure.get("value"), measured=True):
+            from core.library import load_library
+            st.session_state["library"] = load_library()
+    except ValueError:
+        pass

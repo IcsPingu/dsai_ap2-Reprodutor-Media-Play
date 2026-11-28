@@ -29,7 +29,7 @@ const status=document.getElementById('status');
 const repeat=document.getElementById('repeat');
 let tracks=[], original=[], index=-1, command=-1, queueVersion=-1, sequence=0, applying=false, shuffled=false;
 let historyGeneration=null, historyLive=false, pendingHistory=[], attempt=null, listened=0, counted=false;
-let sampleTime=performance.now(), samplePosition=0, lyricLine=-1, labels={};
+let sampleTime=performance.now(), samplePosition=0, lyricLine=-1, labels={}, pendingBpm=null;
 // Extensões (visualizador, controles, sincronizador) registram funções aqui.
 const hooks={render:[],time:[],select:[],ended:[]};
 function L(text,values={}){return (labels[text]||text).replace(/\{(\w+)\}/g,(m,k)=>k in values?values[k]:m);}
@@ -112,7 +112,7 @@ function renderLyrics(){
 function refreshTrackData(queue){
   const byEntry=new Map((queue||[]).map(t=>[t.entry_id,t]));
   const before=JSON.stringify(tracks[index]?.lyrics||null);
-  for(const track of original){const update=byEntry.get(track.entry_id);if(update){track.lyrics=update.lyrics;track.gain_db=update.gain_db;track.replaygain=update.replaygain;track.bookmarks=update.bookmarks;}}
+  for(const track of original){const update=byEntry.get(track.entry_id);if(update){track.lyrics=update.lyrics;track.gain_db=update.gain_db;track.replaygain=update.replaygain;track.bookmarks=update.bookmarks;track.bpm=update.bpm;if(pendingBpm&&update.bpm&&pendingBpm.track_id===track.id)pendingBpm=null;}}
   if(JSON.stringify(tracks[index]?.lyrics||null)!==before)renderLyrics();
 }
 function highlightLyrics(){
@@ -150,7 +150,7 @@ function measureListening(){
 }
 function send(type, data={}){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');}
 function report(state,kind='transport',extra={}){
-  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,kind,...extra},dataType:'json'});
+  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,bpm_measure:pendingBpm,kind,...extra},dataType:'json'});
 }
 function currentState(){return audio.paused?'paused':'playing';}
 function updateRemaining(){
@@ -272,4 +272,5 @@ frameHeight();
 <script src="visualizer.js"></script>
 <script src="controls.js"></script>
 <script src="lyrics_sync.js"></script>
+<script src="bpm.js"></script>
 </html>

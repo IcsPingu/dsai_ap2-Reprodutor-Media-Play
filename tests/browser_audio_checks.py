@@ -124,3 +124,16 @@ def check_lyrics_sync(page, frame, audio):
     frame.get_by_role('button', name='Concluir', exact=True).click()
     expect(frame.locator('#lyricsSync')).to_be_hidden()
     assert _wait(audio, "tracks[index].lyrics && tracks[index].lyrics.lines[0].time < 0.5"), 'Synced lyrics were not saved'
+
+
+def check_bpm(audio):
+    # Pulsos a 120 BPM gerados no navegador: a estimativa deve ficar perto de 120.
+    bpm = audio.evaluate('''() => {
+        const rate=22050, samples=new Float32Array(rate*20);
+        for(let beat=0; beat<40; beat++){
+            const start=Math.floor(beat*rate*0.5);
+            for(let i=0;i<800;i++) samples[start+i]=Math.sin(i/3)*Math.exp(-i/200);
+        }
+        return tempoEstimate.estimate(samples, rate);
+    }''')
+    assert bpm and abs(bpm - 120) <= 2, bpm
