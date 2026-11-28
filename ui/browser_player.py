@@ -19,6 +19,29 @@ TRANSPORT_KEY = "browser_transport"
 HISTORY_MENU = "📊 Histórico"
 
 
+def _mime(track, path):
+    # Episódios de podcast podem ser M4A/OGG, fora dos formatos da biblioteca.
+    return track.get("mime_type") if track.get("podcast") else audio_mime_type(path)
+
+
+def _save_podcast_progress(player, event):
+    """Guardar o ponto de retomada sem gravar a cada evento de tempo."""
+    track = player.get_current_track() if hasattr(player, "get_current_track") else None
+    if not isinstance(track, dict) or not track.get("podcast"):
+        return
+    try:
+        position = float(event.get("position", 0))
+    except (TypeError, ValueError):
+        return
+    saved = st.session_state.get("podcast_progress", {})
+    last = saved.get(track["id"])
+    if last is not None and abs(position - last) < 5 and event.get("status") == "playing":
+        return
+    from core.podcasts import save_progress
+    save_progress(track["id"], position, track.get("duration", 0))
+    st.session_state["podcast_progress"] = dict(saved, **{track["id"]: position})
+
+
 def handle_browser_event():
     """Aplicar o evento do componente antes do rerun que ele dispara.
 
@@ -35,7 +58,8 @@ def handle_browser_event():
         return
     select_user(st.session_state.get("identity"))
     _record_history(event.get("history", []))
-    player.apply_browser_feedback(event)
+    if player.apply_browser_feedback(event):
+        _save_podcast_progress(player, event)
 
 
 def _record_history(confirmations):
@@ -86,7 +110,7 @@ def render_browser_player(player):
         queue.append({
             "id": track["id"], "title": track.get("title", ""),
             "entry_id": track["_queue_id"], "duration": track.get("duration", 0),
-            "src": f"data:{audio_mime_type(path)};base64,{base64.b64encode(content).decode()}",
+            "src": f"data:{_mime(track, path)};base64,{base64.b64encode(content).decode()}",
             "lyrics": track_lyrics(dict(track, filepath=path)),
             "gain_db": track_gain(library.get(track["id"], track)),
             "replaygain": replaygain_db(path),

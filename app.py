@@ -171,7 +171,7 @@ with st.sidebar:
     menu = st.radio(
         "Navegação",
         ["🎧 Tocando Agora", "📚 Biblioteca de Mídias", "🎵 Playlists", "📁 Importar Áudios", "📊 Histórico",
-         "✨ Descobrir", "🎁 Retrospectiva"],
+         "✨ Descobrir", "🎁 Retrospectiva", "🎙️ Podcasts"],
         label_visibility="collapsed",
         key="navigation_menu",
     )
@@ -471,6 +471,10 @@ elif menu == "✨ Descobrir":
 elif menu == "🎁 Retrospectiva":
     from ui.retrospective import render_retrospective
     render_retrospective()
+
+elif menu == "🎙️ Podcasts":
+    from ui.podcasts import render_podcasts
+    render_podcasts(player)
 
 elif menu == "📁 Importar Áudios":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
