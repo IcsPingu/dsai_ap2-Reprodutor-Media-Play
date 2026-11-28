@@ -9,18 +9,19 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 #lyrics{max-height:150px;overflow-y:auto;margin:8px 0;padding:0 8px;list-style:none;border-left:3px solid #214767}#lyrics li{padding:2px 0;color:#9fb6cc}#lyrics li[aria-current=true]{color:#fff;font-weight:700}#lyrics[hidden]{display:none}
 #status{min-height:24px}button:disabled{opacity:.5}
 </style>
-<div id="title">Selecione uma faixa na biblioteca</div>
-<audio id="audio" controls preload="metadata" aria-label="Reprodutor de áudio"></audio>
+<div id="title" data-l="Selecione uma faixa na biblioteca">Selecione uma faixa na biblioteca</div>
+<audio id="audio" controls preload="metadata" aria-label="Reprodutor de áudio" data-la="Reprodutor de áudio"></audio>
 <div>
-<button id="previous" type="button">Anterior</button>
-<button id="stop" type="button">Parar</button>
-<button id="next" type="button">Próxima</button>
-<button id="shuffle" type="button" aria-pressed="false">Aleatório</button>
-<label>Repetir <select id="repeat"><option value="off">Desligado</option><option value="all">Todas</option><option value="one">Uma</option></select></label>
+<button id="previous" type="button" data-l="Anterior">Anterior</button>
+<button id="stop" type="button" data-l="Parar">Parar</button>
+<button id="next" type="button" data-l="Próxima">Próxima</button>
+<button id="shuffle" type="button" aria-pressed="false" data-l="Aleatório">Aleatório</button>
+<label><span data-l="Repetir">Repetir</span> <select id="repeat"><option value="off" data-l="Desligado">Desligado</option><option value="all" data-l="Todas">Todas</option><option value="one" data-l="Uma">Uma</option></select></label>
 </div>
-<div id="status" role="status" aria-live="polite">Pronto</div>
-<div id="remaining" aria-label="Tempo estimado restante da fila"></div>
-<ol id="lyrics" aria-label="Letra" hidden></ol>
+<div id="status" role="status" aria-live="polite" data-l="Pronto">Pronto</div>
+<div id="remaining" aria-label="Tempo estimado restante da fila" data-la="Tempo estimado restante da fila"></div>
+<ol id="lyrics" aria-label="Letra" data-la="Letra" hidden></ol>
+<div id="extras"></div>
 <script>
 const audio=document.getElementById('audio');
 const title=document.getElementById('title');
@@ -28,12 +29,19 @@ const status=document.getElementById('status');
 const repeat=document.getElementById('repeat');
 let tracks=[], original=[], index=-1, command=-1, queueVersion=-1, sequence=0, applying=false, shuffled=false;
 let historyGeneration=null, historyLive=false, pendingHistory=[], attempt=null, listened=0, counted=false;
-let sampleTime=performance.now(), samplePosition=0, lyricLine=-1;
+let sampleTime=performance.now(), samplePosition=0, lyricLine=-1, labels={};
+// Extensões (visualizador, controles, sincronizador) registram funções aqui.
+const hooks={render:[],time:[],select:[],ended:[]};
+function L(text,values={}){return (labels[text]||text).replace(/\{(\w+)\}/g,(m,k)=>k in values?values[k]:m);}
+function translatePage(){
+  document.querySelectorAll('[data-l]').forEach(el=>{el.textContent=L(el.dataset.l);});
+  document.querySelectorAll('[data-la]').forEach(el=>{el.setAttribute('aria-label',L(el.dataset.la));});
+}
 // Web Audio só entra em cena quando algum ajuste difere do padrão.
 const BANDS=[60,230,910,3600,14000];
 let audioGraph=null, settings={eq:[0,0,0,0,0],normalize:false,fade_seconds:0};
 const loudness=new Map();
-function needsGraph(){return settings.eq.some(Boolean)||settings.normalize||settings.fade_seconds>0||tracks.some(t=>t.gain_db);}
+function needsGraph(){return settings.eq.some(Boolean)||settings.normalize||settings.fade_seconds>0||(settings.visualizer&&settings.visualizer!=='off')||tracks.some(t=>t.gain_db);}
 function ensureGraph(){
   if(audioGraph||!needsGraph()||!window.AudioContext)return audioGraph;
   const context=new AudioContext();
@@ -46,7 +54,10 @@ function ensureGraph(){
   const gain=context.createGain();
   [source,...filters].reduce((from,to)=>{from.connect(to);return to;}).connect(gain);
   gain.connect(context.destination);
-  audioGraph={context,filters,gain};
+  const analyser=context.createAnalyser();
+  analyser.fftSize=2048;
+  gain.connect(analyser);
+  audioGraph={context,filters,gain,analyser};
   return audioGraph;
 }
 function measureLoudness(track){
@@ -79,12 +90,12 @@ function applyAudio(){
   graph.gain.gain.setTargetAtTime(target,graph.context.currentTime,.08);
   if(settings.normalize)measureLoudness(tracks[index]);
   if(graph.context.state!=='running'&&!audio.paused){
-    graph.context.resume().catch(()=>{status.textContent='Toque em um controle do player para ativar o equalizador.';});
+    graph.context.resume().catch(()=>{status.textContent=L('Toque em um controle do player para ativar o equalizador.');});
   }
 }
 document.addEventListener('pointerdown',()=>audioGraph?.context.resume());
 const lyricsList=document.getElementById('lyrics');
-function frameHeight(){send('streamlit:setFrameHeight',{height:lyricsList.hidden?280:450});}
+function frameHeight(){send('streamlit:setFrameHeight',{height:Math.ceil(document.documentElement.scrollHeight)+4});}
 function renderLyrics(){
   const lines=tracks[index]?.lyrics?.lines||[];
   lyricLine=-1;
@@ -97,7 +108,7 @@ function renderLyrics(){
 function refreshTrackData(queue){
   const byEntry=new Map((queue||[]).map(t=>[t.entry_id,t]));
   const before=JSON.stringify(tracks[index]?.lyrics||null);
-  for(const track of original){const update=byEntry.get(track.entry_id);if(update){track.lyrics=update.lyrics;track.gain_db=update.gain_db;track.replaygain=update.replaygain;}}
+  for(const track of original){const update=byEntry.get(track.entry_id);if(update){track.lyrics=update.lyrics;track.gain_db=update.gain_db;track.replaygain=update.replaygain;track.bookmarks=update.bookmarks;}}
   if(JSON.stringify(tracks[index]?.lyrics||null)!==before)renderLyrics();
 }
 function highlightLyrics(){
@@ -134,9 +145,10 @@ function measureListening(){
   }
 }
 function send(type, data={}){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');}
-function report(state,kind='transport'){
-  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,kind},dataType:'json'});
+function report(state,kind='transport',extra={}){
+  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,kind,...extra},dataType:'json'});
 }
+function currentState(){return audio.paused?'paused':'playing';}
 function updateRemaining(){
   const current=Number.isFinite(audio.duration)?Math.max(0,audio.duration-audio.currentTime):0;
   const pending=tracks.slice(index+1).reduce((sum,track)=>{
@@ -147,13 +159,13 @@ function updateRemaining(){
   const hours=Math.floor(seconds/3600);
   const minutes=Math.floor(seconds%3600/60);
   const display=(hours?`${hours}:`:'')+String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-  document.getElementById('remaining').textContent=`Tempo estimado da fila: ${display} (sem repetições)`;
+  document.getElementById('remaining').textContent=L('Tempo estimado da fila: {time} (sem repetições)',{time:display});
 }
-audio.ontimeupdate=()=>{updateRemaining();measureListening();highlightLyrics();if(audioGraph)applyAudio();};
+audio.ontimeupdate=()=>{updateRemaining();measureListening();highlightLyrics();if(audioGraph)applyAudio();hooks.time.forEach(h=>h());};
 audio.onseeking=resetListeningSample;
 async function start(){
   try {await audio.play();}
-  catch(error){status.textContent='Clique em Play no controle de áudio para iniciar. '+error.message;report('paused');}
+  catch(error){status.textContent=L('Clique em Play no controle de áudio para iniciar.')+' '+error.message;report('paused');}
 }
 function select(next, play=true, position=0, newAttempt=true){
   if(next<0||next>=tracks.length)return;
@@ -162,6 +174,7 @@ function select(next, play=true, position=0, newAttempt=true){
   if(newAttempt || !attempt)beginAttempt(); else resetListeningSample();
   title.textContent=tracks[index].title;
   renderLyrics();
+  hooks.select.forEach(h=>h());
   audio.src=tracks[index].src;
   audio.onloadedmetadata=()=>{
     audio.currentTime=Math.min(Math.max(position,0),audio.duration||0);
@@ -175,14 +188,14 @@ function advance(automatic=false){
   if(automatic&&repeat.value==='one'){beginAttempt();audio.currentTime=0;start();return;}
   if(index+1<tracks.length)select(index+1);
   else if(repeat.value==='all'&&tracks.length)select(0);
-  else {audio.pause();attempt=null;listened=0;resetListeningSample();status.textContent='Fim da fila';report('stopped');}
+  else {audio.pause();attempt=null;listened=0;resetListeningSample();status.textContent=L('Fim da fila');report('stopped');}
 }
 document.getElementById('next').onclick=()=>advance();
 document.getElementById('previous').onclick=()=>{
   if(audio.currentTime>3){beginAttempt();audio.currentTime=0;return;}
   select(index>0?index-1:(repeat.value==='all'?tracks.length-1:0));
 };
-document.getElementById('stop').onclick=()=>{audio.pause();audio.currentTime=0;attempt=null;listened=0;resetListeningSample();status.textContent='Parado';report('stopped');};
+document.getElementById('stop').onclick=()=>{audio.pause();audio.currentTime=0;attempt=null;listened=0;resetListeningSample();status.textContent=L('Parado');report('stopped');};
 repeat.onchange=()=>report(audio.paused?'paused':'playing');
 document.getElementById('shuffle').onclick=(event)=>{
   const current=tracks[index]?.entry_id;
@@ -196,13 +209,13 @@ document.getElementById('shuffle').onclick=(event)=>{
   updateRemaining();
   report(audio.paused?'paused':'playing');
 };
-audio.onended=()=>advance(true);
-audio.onplay=()=>{if(!attempt)beginAttempt();applyAudio();resetListeningSample();status.textContent='Reproduzindo';if(!applying)report('playing');};
-audio.onplaying=()=>{status.textContent='Reproduzindo';};
-audio.onpause=()=>{resetListeningSample();if(!applying&&!audio.ended){status.textContent='Pausado';report('paused');}};
+audio.onended=()=>{if(hooks.ended.some(h=>h()===false))return;advance(true);};
+audio.onplay=()=>{if(!attempt)beginAttempt();applyAudio();resetListeningSample();status.textContent=L('Reproduzindo');if(!applying)report('playing');};
+audio.onplaying=()=>{status.textContent=L('Reproduzindo');};
+audio.onpause=()=>{resetListeningSample();if(!applying&&!audio.ended){status.textContent=L('Pausado');report('paused');}};
 audio.onseeked=()=>{resetListeningSample();if(!applying)report(audio.paused?'paused':'playing');};
-audio.onerror=()=>{status.textContent='Não foi possível reproduzir este arquivo neste navegador.';report('error');};
-audio.onwaiting=()=>{status.textContent='Carregando áudio…';};
+audio.onerror=()=>{status.textContent=L('Não foi possível reproduzir este arquivo neste navegador.');report('error');};
+audio.onwaiting=()=>{status.textContent=L('Carregando áudio…');};
 window.addEventListener('message',event=>{
   if(event.source!==window.parent||event.data.type!=='streamlit:render')return;
   const args=event.data.args;
@@ -211,6 +224,8 @@ window.addEventListener('message',event=>{
     pendingHistory=[];listened=0;resetListeningSample();
   }
   if(args.audio_settings)settings=args.audio_settings;
+  if(args.labels){labels=args.labels;translatePage();}
+  hooks.render.forEach(h=>h(args));
   const acknowledged=new Set(args.history_acknowledgements||[]);
   pendingHistory=pendingHistory.filter(item=>!acknowledged.has(item.attempt_id));
   const opened=Boolean(args.history_live)&&!historyLive;
@@ -245,7 +260,11 @@ window.addEventListener('message',event=>{
   applyAudio();
   frameHeight();
 });
+new ResizeObserver(frameHeight).observe(document.body);
 send('streamlit:componentReady',{apiVersion:1});
 frameHeight();
 </script>
+<script src="visualizer.js"></script>
+<script src="controls.js"></script>
+<script src="lyrics_sync.js"></script>
 </html>
