@@ -628,3 +628,19 @@ Implemente
 | Retrospectiva (estilo "Wrapped") | Página de estatísticas do mês ou ano, com gráficos, a partir do histórico | Médio |
 | Edição de tags | Editar título, artista, álbum e capa no arquivo de áudio (mutagen) | Médio |
 | API REST (FastAPI) | Biblioteca, playlists e fila acessíveis fora do Streamlit, com testes | Grande |
+
+## Resposta do agente
+
+Implementadas as sete funcionalidades, cada uma com spec em SPEC/2026-11-28-*.md antes do código:
+- Letras LRC: envio pela conta, .lrc ao lado do áudio ou tag do arquivo; o player destaca e rola a linha atual.
+- Equalizador de 5 bandas com predefinições, normalização (ReplayGain ou medição no navegador),
+  ganho por faixa e transição suave (fade-out/fade-in, sem sobrepor faixas). Web Audio só é
+  ativado quando algum ajuste difere do padrão.
+- Página Descobrir: mais tocadas, esquecidas, nunca tocadas e parecidas com, com motivo de cada sugestão.
+- Playlists em M3U, PLS e JSON, com mapeamento de caminhos; caminhos importados nunca são abertos.
+- Página Retrospectiva do mês ou ano, com tops, sequência de dias, descoberta e gráficos.
+- Edição de tags e capa no arquivo (MP3, WAV, FLAC), conferida após gravar e restaurada em falha; edição em lote.
+- API REST FastAPI (uvicorn api.main:app) para biblioteca, playlists, fila e histórico, com tokens.
+Validação: 170 testes Python, cobertura do diff 91%, duplicação 0,55%, gitleaks sem achados,
+E2E de letras e equalizador no navegador; CI verde em 0b8685d.
+Observação: o commit da API (69b72fe) ficou com 575 linhas, acima do limite de 400.
