@@ -609,3 +609,22 @@ Adicionados jobs de cobertura (diff-cover contra 009bb84, mínimo 70%), duplica�
 Medição local: cobertura do diff 88%, duplicação 0,31%, nenhum segredo no histórico.
 Criada a pasta prompts/sessoes/ para uma sessão por dia com commit de agente.
 Especificação: SPEC/2026-11-27-processo-ci-qualidade.md.
+
+---
+
+# AP2 — 2026-11-28 — Letras, áudio, recomendações, retrospectiva, tags e API
+
+## Pedido de David Tavares
+
+Bote no prompts md
+Implemente
+
+| Funcionalidade | O que faz | Tamanho |
+|---|---|---|
+| Letras sincronizadas (LRC) | Lê arquivo .lrc ao lado da faixa e destaca a linha no player | Médio |
+| Equalizador e normalização de volume | Web Audio API no componente: EQ de 5 bandas, ganho por faixa, crossfade | Médio a grande |
+| Recomendações pelo histórico | "Mais tocadas", "esquecidas há 30 dias" e "parecidas com", com base no histórico e nas playlists inteligentes | Médio |
+| Importar e exportar playlists | M3U, PLS e JSON, com mapeamento de caminhos | Pequeno a médio |
+| Retrospectiva (estilo "Wrapped") | Página de estatísticas do mês ou ano, com gráficos, a partir do histórico | Médio |
+| Edição de tags | Editar título, artista, álbum e capa no arquivo de áudio (mutagen) | Médio |
+| API REST (FastAPI) | Biblioteca, playlists e fila acessíveis fora do Streamlit, com testes | Grande |
