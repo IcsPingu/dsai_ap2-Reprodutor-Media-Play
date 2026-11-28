@@ -244,6 +244,8 @@ if feedback:
 # Keep the audio component at a stable position across navigation branches.
 transport_slot = st.container()
 with transport_slot:
+    from ui.radio import render_radio_player
+    render_radio_player(st.session_state.library)
     render_controls_bar(
         player=player,
         on_play=_on_play,
@@ -364,7 +366,11 @@ elif menu == "📚 Biblioteca de Mídias":
             c_act, c_title, c_artist, c_album, c_dur, c_pl, c_edit = st.columns([2.2, 3.5, 2.5, 2, 1, 1.5, 1])
 
             with c_act:
-                if not is_local_track(track):
+                from core.sources import is_radio
+                from ui.radio import render_radio_button
+                if is_radio(track):
+                    render_radio_button(player, track, "lib_radio")
+                elif not is_local_track(track):
                     render_external_link(track)
                 else:
                     if st.button("▶ Play", key=f"lib_play_{track['id']}"):
@@ -501,7 +507,11 @@ elif menu == "🎵 Playlists":
                 with col_pt3:
                     st.text(tr['album'])
                 with col_pt_link:
-                    if not is_local_track(tr):
+                    from core.sources import is_radio
+                    from ui.radio import render_radio_button
+                    if is_radio(tr):
+                        render_radio_button(player, tr, f"pl_radio_{selected_pl['id']}")
+                    elif not is_local_track(tr):
                         render_external_link(tr)
                 with col_pt4:
                     if st.button("❌ Remover", key=f"rm_pl_{selected_pl['id']}_{tr['id']}"):
@@ -542,11 +552,16 @@ elif menu == "📁 Importar Áudios":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
     st.subheader("📁 Importar Músicas e Links")
 
-    tab_upload, tab_folder, tab_link = st.tabs([
+    tab_upload, tab_folder, tab_link, tab_radio = st.tabs([
         "🎵 Selecionar Arquivos de áudio (Explorador)",
         "📂 Escanear Pasta Inteira",
         "🔗 Link de Plataforma",
+        "📻 Rádio online",
     ])
+
+    with tab_radio:
+        from ui.radio import render_radio_import
+        render_radio_import()
 
     with tab_link:
         st.info("Salve um link para abrir no serviço. Não há download nem streaming integrado.")

@@ -2,7 +2,7 @@
 
 import os
 import unicodedata
-from core.sources import is_local_track, track_platform
+from core.sources import is_local_track, source_type, track_platform
 
 
 def normalized(value):
@@ -26,7 +26,7 @@ def filter_library(tracks, query="", formats=(), artists=(), albums=(), favorite
     result = []
     search = normalized(query)
     for track in tracks:
-        source = "local" if is_local_track(track) else "external"
+        source = source_type(track)
         if sources and source not in sources:
             continue
         if platforms and track_platform(track) not in platforms:

@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 import math
 from core.library_filters import normalized, track_format, missing_metadata
-from core.sources import is_local_track, track_platform, PLATFORMS
+from core.sources import is_local_track, source_type, track_platform, PLATFORMS
 
 TEXT_FIELDS = ("title", "artist", "album", "genre")
 TEXT_OPERATORS = ("contains", "equals", "not_contains")
@@ -34,7 +34,7 @@ def validate_rule(rule):
     elif field in ("source_type", "platform"):
         if operator not in ("equals", "not_equals"):
             raise ValueError("Operador de origem inválido.")
-        choices = ("local", "external") if field == "source_type" else PLATFORMS
+        choices = ("local", "external", "radio") if field == "source_type" else PLATFORMS
         if value not in choices:
             raise ValueError("Selecione uma origem ou plataforma válida.")
     elif field == "duration":
@@ -175,8 +175,7 @@ def rule_matches(track, rule, stats=None, now=None):
     if field in HISTORY_FIELDS:
         return _history_matches(track, rule, stats or {}, now or datetime.now(timezone.utc))
     if field in ("source_type", "platform"):
-        actual = ("local" if is_local_track(track) else "external") \
-            if field == "source_type" else track_platform(track)
+        actual = source_type(track) if field == "source_type" else track_platform(track)
         equal = actual == expected
         return equal if operator == "equals" else not equal
     if field in TEXT_FIELDS:

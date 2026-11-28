@@ -24,8 +24,9 @@ PLATFORM_HOSTS = {
     "music.amazon.com.br": "Amazon Music",
     "music.amazon.co.uk": "Amazon Music",
 }
-PLATFORMS = tuple(dict.fromkeys(("Local", *PLATFORM_HOSTS.values(), "Link externo")))
-SOURCE_LABELS = {"Local": "local", "Link externo": "external"}
+RADIO = "Rádio online"
+PLATFORMS = tuple(dict.fromkeys(("Local", *PLATFORM_HOSTS.values(), "Link externo", RADIO)))
+SOURCE_LABELS = {"Local": "local", "Link externo": "external", "Rádio": "radio"}
 
 
 def normalize_external_url(value: str) -> str:
@@ -88,10 +89,22 @@ def local_tracks(tracks):
     return [track for track in tracks if is_local_track(track)]
 
 
+def source_type(track):
+    """local, external or radio; unknown origins count as external links."""
+    kind = track.get("source_type", "local")
+    return kind if kind in ("local", "radio") else "external"
+
+
+def is_radio(track):
+    return track.get("source_type") == "radio"
+
+
 def track_platform(track):
     """Derivar do link validado em vez de confiar em rótulos persistidos."""
     if is_local_track(track):
         return "Local"
+    if is_radio(track):
+        return RADIO
     try:
         return platform_for_url(track.get("external_url", ""))
     except ValueError:

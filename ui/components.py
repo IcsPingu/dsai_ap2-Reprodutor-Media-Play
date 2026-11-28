@@ -15,6 +15,13 @@ def render_track_origin(track):
     if is_local_track(track):
         st.caption("Local")
         return
+    if track.get("source_type") == "radio":
+        try:
+            host = urlsplit(normalize_external_url(track.get("external_url", ""))).hostname
+        except ValueError:
+            host = "?"
+        st.caption(f"📻 Rádio online · {host}")
+        return
     try:
         url = normalize_external_url(track.get("external_url", ""))
     except ValueError:
