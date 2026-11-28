@@ -72,8 +72,32 @@ def _summary(events):
         _ranking(N_("Top artistas"), data["top_artists"])
         _ranking(N_("Top gêneros"), data["top_genres"])
     _chart(N_("Reproduções por dia") if month else N_("Reproduções por mês"), data["by_period"], N_("Dia") if month else N_("Mês"))
+    _heatmaps(events, year, month)
     left, right = st.columns(2)
     with left:
         _chart(N_("Por dia da semana"), data["by_weekday"], N_("Dia da semana"))
     with right:
         _chart(N_("Por hora do dia"), data["by_hour"], N_("Hora"))
+
+
+def _heatmaps(events, year, month):
+    import altair as alt
+    from core.heatmap import calendar, week_hours
+    from core.retrospective import WEEKDAYS, in_period
+    days = [t(name) for name in WEEKDAYS]
+    plays = t("Reproduções")
+    if month is None:
+        st.markdown(t("##### Mapa de calor do ano"))
+        cells = [dict(cell, day=days[cell["weekday"]]) for cell in calendar(events, year)]
+        chart = alt.Chart(alt.Data(values=cells)).mark_rect(cornerRadius=2).encode(
+            x=alt.X("week:O", title=None, axis=None), y=alt.Y("day:N", sort=days, title=None),
+            color=alt.Color("level:O", scale=alt.Scale(scheme="blues"), legend=None),
+            tooltip=[alt.Tooltip("date:N", title=t("Dia")), alt.Tooltip("plays:Q", title=plays)])
+        st.altair_chart(chart.properties(height=150), width="stretch")
+    st.markdown(t("##### Dia da semana × hora"))
+    cells = [dict(cell, day=days[cell["weekday"]]) for cell in week_hours(in_period(events, year, month))]
+    chart = alt.Chart(alt.Data(values=cells)).mark_rect().encode(
+        x=alt.X("hour:O", title=t("Hora")), y=alt.Y("day:N", sort=days, title=None),
+        color=alt.Color("level:O", scale=alt.Scale(scheme="oranges"), legend=None),
+        tooltip=[alt.Tooltip("hour:O", title=t("Hora")), alt.Tooltip("plays:Q", title=plays)])
+    st.altair_chart(chart.properties(height=200), width="stretch")
