@@ -1,5 +1,6 @@
 """Validated, declarative rules evaluated against the current user's library."""
 
+from datetime import datetime, timedelta, timezone
 import math
 from core.library_filters import normalized, track_format, missing_metadata
 from core.sources import is_local_track, track_platform, PLATFORMS
@@ -8,6 +9,9 @@ TEXT_FIELDS = ("title", "artist", "album", "genre")
 TEXT_OPERATORS = ("contains", "equals", "not_contains")
 SORT_FIELDS = ("title", "artist", "album", "duration", "format")
 MAX_RULES = 20
+MAX_TOTAL_RULES = 40
+MAX_DEPTH = 3
+HISTORY_FIELDS = ("plays", "last_played_days", "never_played")
 
 
 def validate_rule(rule):
@@ -41,7 +45,19 @@ def validate_rule(rule):
         if not math.isfinite(value) or value < 0:
             raise ValueError("A duração deve ser finita e não negativa.")
         value = float(value)
-    elif field in ("favorite", "missing_metadata"):
+    elif field == "plays":
+        if operator not in ("gte", "lte"):
+            raise ValueError("Operador de reproduções inválido.")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 100000 or value != int(value):
+            raise ValueError("Reproduções: use um número inteiro de 0 a 100000.")
+        value = int(value)
+    elif field == "last_played_days":
+        if operator not in ("within", "older"):
+            raise ValueError("Operador de última reprodução inválido.")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 1 <= value <= 3650 or value != int(value):
+            raise ValueError("Dias: use um número inteiro de 1 a 3650.")
+        value = int(value)
+    elif field in ("favorite", "missing_metadata", "never_played"):
         if operator != "equals" or not isinstance(value, bool):
             raise ValueError("A regra deve comparar Sim ou Não.")
     else:
@@ -49,9 +65,49 @@ def validate_rule(rule):
     return {"field": field, "operator": operator, "value": value}
 
 
+def validate_group(group, depth=1, counter=None):
+    """Nested group of rules and subgroups (version 2), at most 3 levels and 40 rules."""
+    counter = counter if counter is not None else [0]
+    if not isinstance(group, dict):
+        raise ValueError("Grupo de regras inválido.")
+    if depth > MAX_DEPTH:
+        raise ValueError(f"Use no máximo {MAX_DEPTH} níveis de grupos.")
+    match = group.get("match", "all")
+    if match not in ("all", "any"):
+        raise ValueError("Escolha combinar todas ou qualquer regra.")
+    items = group.get("items")
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_RULES:
+        raise ValueError(f"Cada grupo deve ter entre 1 e {MAX_RULES} itens.")
+    result = []
+    for item in items:
+        if isinstance(item, dict) and "items" in item:
+            result.append(validate_group(item, depth + 1, counter))
+        else:
+            counter[0] += 1
+            if counter[0] > MAX_TOTAL_RULES:
+                raise ValueError(f"Use no máximo {MAX_TOTAL_RULES} regras no total.")
+            result.append(validate_rule(item))
+    return {"match": match, "items": result}
+
+
+def _options(definition):
+    sort = definition.get("sort", "title")
+    if sort not in SORT_FIELDS:
+        raise ValueError("Ordenação inválida.")
+    descending = definition.get("descending", False)
+    if not isinstance(descending, bool):
+        raise ValueError("Direção de ordenação inválida.")
+    limit = definition.get("limit", 0)
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 0 <= limit <= 10000:
+        raise ValueError("O limite deve estar entre 0 e 10000 faixas.")
+    return {"sort": sort, "descending": descending, "limit": limit}
+
+
 def validate_definition(definition):
     if not isinstance(definition, dict):
         raise ValueError("Definição de playlist inválida.")
+    if definition.get("version") == 2:
+        return dict({"version": 2, "group": validate_group(definition.get("group"))}, **_options(definition))
     rules = definition.get("rules")
     if not isinstance(rules, list) or not 1 <= len(rules) <= MAX_RULES:
         raise ValueError(f"Use entre 1 e {MAX_RULES} regras.")
@@ -76,8 +132,48 @@ def validate_definition(definition):
     }
 
 
-def rule_matches(track, rule):
+def history_stats(events):
+    """track_id -> (plays, last played datetime) from confirmed history events."""
+    stats = {}
+    for event in events or ():
+        try:
+            moment = datetime.fromisoformat(event["played_at"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        plays, last = stats.get(event.get("track_id"), (0, None))
+        stats[event.get("track_id")] = (plays + 1, moment if last is None or moment > last else last)
+    return stats
+
+
+def _history_matches(track, rule, stats, now):
+    plays, last = stats.get(track.get("id"), (0, None))
     field, operator, expected = rule["field"], rule["operator"], rule["value"]
+    if field == "plays":
+        return plays >= expected if operator == "gte" else plays <= expected
+    if field == "never_played":
+        return (plays == 0) == expected
+    if last is None:
+        return operator == "older"
+    recent = last >= now - timedelta(days=expected)
+    return recent if operator == "within" else not recent
+
+
+def uses_history(definition):
+    def walk(group):
+        return any(walk(item) if "items" in item else item.get("field") in HISTORY_FIELDS for item in group["items"])
+    try:
+        definition = validate_definition(definition)
+    except ValueError:
+        return False
+    if definition.get("version") == 2:
+        return walk(definition["group"])
+    return any(rule["field"] in HISTORY_FIELDS for rule in definition["rules"])
+
+
+def rule_matches(track, rule, stats=None, now=None):
+    field, operator, expected = rule["field"], rule["operator"], rule["value"]
+    if field in HISTORY_FIELDS:
+        return _history_matches(track, rule, stats or {}, now or datetime.now(timezone.utc))
     if field in ("source_type", "platform"):
         actual = ("local" if is_local_track(track) else "external") \
             if field == "source_type" else track_platform(track)
@@ -117,16 +213,23 @@ def _duration(track):
         return 0
 
 
-def evaluate(definition, library):
+def group_matches(track, group, stats, now):
+    combine = all if group["match"] == "all" else any
+    return combine(group_matches(track, item, stats, now) if "items" in item else rule_matches(track, item, stats, now)
+                   for item in group["items"])
+
+
+def evaluate(definition, library, events=None, now=None):
     definition = validate_definition(definition)
-    combine = all if definition["match"] == "all" else any
+    group = definition["group"] if definition.get("version") == 2 else {"match": definition["match"], "items": definition["rules"]}
+    stats, now = history_stats(events), now or datetime.now(timezone.utc)
     tracks = []
     seen = set()
     for track in library:
         identity = track.get("id")
         if not identity or identity in seen:
             continue
-        if combine(rule_matches(track, rule) for rule in definition["rules"]):
+        if group_matches(track, group, stats, now):
             tracks.append(track)
             seen.add(identity)
     field = definition["sort"]

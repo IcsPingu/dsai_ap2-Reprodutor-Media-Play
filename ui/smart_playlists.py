@@ -4,7 +4,7 @@ import streamlit as st
 from core.library import load_library
 from core.playlist import (
     create_smart_playlist, update_smart_playlist, delete_playlist,
-    load_playlists, resolve_playlist_tracks,
+    load_playlists, resolve_playlist_tracks, account_events,
 )
 from core.smart_playlists import evaluate
 from core.sources import is_local_track, track_platform, PLATFORMS, SOURCE_LABELS
@@ -16,7 +16,9 @@ FIELDS = {
     "Gênero": "genre", "Formato": "format", "Duração": "duration",
     "Favorita": "favorite", "Metadados incompletos": "missing_metadata",
     "Origem": "source_type", "Plataforma": "platform",
+    "Reproduções": "plays", "Última reprodução": "last_played_days", "Nunca tocada": "never_played",
 }
+MAX_SUBGROUPS = 5
 SORTS = {"Título": "title", "Artista": "artist", "Álbum": "album", "Duração": "duration", "Formato": "format"}
 
 
@@ -36,10 +38,18 @@ def rule_editor(prefix, index, initial):
     field = FIELDS[label]
     key = f"{base}_{field}"
     original = initial if initial.get("field") == field else {}
-    if field in ("favorite", "missing_metadata"):
+    if field == "plays":
+        operators = {"No mínimo": "gte", "No máximo": "lte"}
+        value = int(st.number_input("Número de reproduções", min_value=0, max_value=100000,
+                                    value=int(original.get("value", 5)), step=1, key=f"{key}_value"))
+    elif field == "last_played_days":
+        operators = {"Tocada nos últimos": "within", "Sem tocar há pelo menos": "older"}
+        value = int(st.number_input("Dias", min_value=1, max_value=3650, value=int(original.get("value", 30)),
+                                    step=1, key=f"{key}_value"))
+    elif field in ("favorite", "missing_metadata", "never_played"):
         value = st.selectbox("Valor", ["Sim", "Não"], index=0 if original.get("value", True) else 1, key=f"{key}_value")
         return {"field": field, "operator": "equals", "value": value == "Sim"}
-    if field == "duration":
+    elif field == "duration":
         operators = {"No mínimo": "gte", "No máximo": "lte"}
         default = float(original.get("value", 300))
         value = st.number_input("Duração em segundos", min_value=0.0, value=default, step=1.0, key=f"{key}_value")
@@ -67,21 +77,53 @@ def rule_editor(prefix, index, initial):
     return {"field": field, "operator": operators[operator], "value": value}
 
 
+DEFAULT_RULE = {"field": "favorite", "operator": "equals", "value": True}
+MATCHES = ["Todas (E)", "Qualquer uma (OU)"]
+
+
+def _split(initial):
+    """Top-level rules, top-level match and subgroups of a v1 or v2 definition."""
+    if initial.get("version") == 2:
+        items = initial["group"]["items"]
+        return ([item for item in items if "items" not in item] or [DEFAULT_RULE], initial["group"]["match"],
+                [item for item in items if "items" in item])
+    return initial["rules"], initial.get("match", "all"), []
+
+
+def rules_editor(prefix, rules, label="Quantidade de regras"):
+    count = st.number_input(label, min_value=1, max_value=20, value=len(rules), step=1, key=f"{prefix}_count")
+    return [rule_editor(prefix, index, rules[index] if index < len(rules) else DEFAULT_RULE) for index in range(int(count))]
+
+
+def subgroup_editor(prefix, index, initial):
+    with st.container(border=True):
+        st.markdown(f"**Subgrupo {index + 1}**")
+        base = f"{prefix}_group_{index}"
+        match = st.selectbox("Combinar regras do subgrupo", MATCHES, index=1 if initial.get("match") == "any" else 0, key=f"{base}_match")
+        rules = [item for item in initial.get("items", []) if "items" not in item] or [DEFAULT_RULE]
+        items = rules_editor(base, rules, "Regras do subgrupo")
+        return {"match": "all" if match.startswith("Todas") else "any", "items": items}
+
+
 def definition_editor(prefix, initial=None):
-    initial = initial or {"rules": [{"field": "favorite", "operator": "equals", "value": True}]}
-    rules = initial["rules"]
-    count = st.number_input("Quantidade de regras", min_value=1, max_value=20, value=len(rules), step=1, key=f"{prefix}_count")
+    initial = initial or {"rules": [DEFAULT_RULE]}
+    rules, top_match, groups = _split(initial)
+    result = rules_editor(prefix, rules)
     st.caption("Textos ignoram maiúsculas e acentos. Duração é medida em segundos.")
-    result = []
-    for index in range(int(count)):
-        default = rules[index] if index < len(rules) else {"field": "favorite", "operator": "equals", "value": True}
-        result.append(rule_editor(prefix, index, default))
-    match = st.selectbox("Combinar regras", ["Todas (E)", "Qualquer uma (OU)"], index=1 if initial.get("match") == "any" else 0, key=f"{prefix}_match")
+    group_count = st.number_input("Subgrupos (grupos de regras com E/OU próprios)", min_value=0, max_value=MAX_SUBGROUPS,
+                                  value=len(groups), step=1, key=f"{prefix}_groups")
+    subgroups = [subgroup_editor(prefix, index, groups[index] if index < len(groups) else {"match": "any"})
+                 for index in range(int(group_count))]
+    match = st.selectbox("Combinar regras", MATCHES, index=1 if top_match == "any" else 0, key=f"{prefix}_match")
     labels = list(SORTS)
     sort = st.selectbox("Ordenar resultados por", labels, index=labels.index(selected_label(SORTS, initial.get("sort", "title"))), key=f"{prefix}_sort")
     descending = st.checkbox("Resultados em ordem decrescente", value=initial.get("descending", False), key=f"{prefix}_descending")
     limit = st.number_input("Máximo de faixas (0 = sem limite)", min_value=0, max_value=10000, value=initial.get("limit", 0), step=1, key=f"{prefix}_limit")
-    return {"rules": result, "match": "all" if match.startswith("Todas") else "any", "sort": SORTS[sort], "descending": descending, "limit": int(limit)}
+    options = {"sort": SORTS[sort], "descending": descending, "limit": int(limit)}
+    combine = "all" if match.startswith("Todas") else "any"
+    if subgroups:
+        return dict({"version": 2, "group": {"match": combine, "items": result + subgroups}}, **options)
+    return dict({"rules": result, "match": combine}, **options)
 
 
 def show_tracks(tracks):
@@ -113,7 +155,7 @@ def render_smart_playlists(player):
         definition = definition_editor("smart_new")
         if st.button("Pré-visualizar seleção", key="smart_new_preview"):
             try:
-                show_tracks(evaluate(definition, library))
+                show_tracks(evaluate(definition, library, account_events()))
             except ValueError as error:
                 st.error(str(error))
         if st.button("Salvar playlist inteligente", key="smart_new_save"):

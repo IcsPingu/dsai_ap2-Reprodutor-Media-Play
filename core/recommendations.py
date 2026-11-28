@@ -99,7 +99,7 @@ def similar_to(track_id, library, playlists=(), events=(), limit=10):
     for playlist in playlists:
         if playlist.get("type") == "smart":
             try:
-                members = {track["id"] for track in evaluate(playlist["definition"], library)}
+                members = {track["id"] for track in evaluate(playlist["definition"], library, events)}
             except (KeyError, ValueError):
                 continue
             label = f"na playlist inteligente {playlist.get('name', '')}"

@@ -6,7 +6,7 @@ import uuid
 import datetime
 from typing import List, Dict, Any, Optional
 from core.library import STORAGE_DIR
-from core.smart_playlists import validate_definition, evaluate
+from core.smart_playlists import validate_definition, evaluate, uses_history
 
 PLAYLISTS_JSON = os.path.join(STORAGE_DIR, "playlists.json")
 
@@ -182,8 +182,19 @@ def update_smart_playlist(playlist_id, name, definition):
     return False
 
 
-def resolve_playlist_tracks(playlist, library):
+def account_events():
+    """History events of the current account, or [] when unavailable."""
+    from core.listening_history import history_state
+    try:
+        return history_state()["events"]
+    except ValueError:
+        return []
+
+
+def resolve_playlist_tracks(playlist, library, events=None):
     if playlist.get("type") == "smart":
-        return evaluate(playlist["definition"], library)
+        if events is None and uses_history(playlist["definition"]):
+            events = account_events()
+        return evaluate(playlist["definition"], library, events)
     lookup = {track["id"]: track for track in library}
     return [lookup[identity] for identity in playlist.get("track_ids", []) if identity in lookup]
