@@ -4,6 +4,7 @@ import base64
 from html import escape
 from urllib.parse import urlsplit
 import streamlit as st
+from core.i18n import t
 from typing import Optional, Dict, Any, Callable
 
 
@@ -13,19 +14,19 @@ from core.sources import is_local_track, normalize_external_url, platform_for_ur
 
 def render_track_origin(track):
     if is_local_track(track):
-        st.caption("Local")
+        st.caption(t("Local"))
         return
     if track.get("source_type") == "radio":
         try:
             host = urlsplit(normalize_external_url(track.get("external_url", ""))).hostname
         except ValueError:
             host = "?"
-        st.caption(f"📻 Rádio online · {host}")
+        st.caption(t("📻 Rádio online · {host}", host=host))
         return
     try:
         url = normalize_external_url(track.get("external_url", ""))
     except ValueError:
-        st.caption("Link externo inválido")
+        st.caption(t("Link externo inválido"))
         return
     st.caption(f"{platform_for_url(url)} · {urlsplit(url).hostname}")
 
@@ -35,9 +36,9 @@ def render_external_link(track):
     try:
         url = normalize_external_url(track.get("external_url", ""))
     except ValueError:
-        st.caption("Link inválido: abertura indisponível.")
+        st.caption(t("Link inválido: abertura indisponível."))
         return
-    st.link_button("Abrir no serviço", url, help="Abre no navegador; não reproduz no app.")
+    st.link_button(t("Abrir no serviço"), url, help=t("Abre no navegador; não reproduz no app."))
 
 
 def load_css(css_file: str):
@@ -83,8 +84,8 @@ def render_header():
 
 def render_now_playing_panel(track: Optional[Dict[str, Any]], is_playing: bool = False):
     """Renderiza a area de visualizacao e capa da musica em reproducao."""
-    title = "Nenhuma faixa selecionada"
-    artist = "Selecione uma musica da biblioteca"
+    title = t("Nenhuma faixa selecionada")
+    artist = t("Selecione uma musica da biblioteca")
     album = "-"
     genre = "-"
     cover_src = ""
@@ -116,7 +117,7 @@ def render_now_playing_panel(track: Optional[Dict[str, Any]], is_playing: bool =
             {eq_bars}
             <h3 style="margin:5px 0 2px 0; color:#ffffff; font-size:1.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{escape(str(title))}</h3>
             <p style="margin:0 0 4px 0; color:#00b4ff; font-weight:600;">{escape(str(artist))}</p>
-            <p style="margin:0; color:#8ab4f8; font-size:0.85rem;">Álbum: {escape(str(album))} | Gênero: {escape(str(genre))}</p>
+            <p style="margin:0; color:#8ab4f8; font-size:0.85rem;">{escape(t('Álbum: {album} | Gênero: {genre}', album=album, genre=genre))}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -232,7 +233,7 @@ def render_controls_bar(
     st.session_state["volume_slider"] = float(player.volume)
 
     st.slider(
-        "Posicao",
+        t("Posicao"),
         min_value=0,
         max_value=max_dur,
         value=pos_val,
@@ -246,7 +247,7 @@ def render_controls_bar(
 
     with c1:
         shuf_label = "🔀 Shuffle ✔" if player.shuffle_mode else "🔀 Shuffle"
-        if st.button(shuf_label, use_container_width=True, help="Alternar Shuffle"):
+        if st.button(shuf_label, use_container_width=True, help=t("Alternar Shuffle")):
             on_shuffle()
 
     with c2:
@@ -255,23 +256,23 @@ def render_controls_bar(
             on_repeat()
 
     with c3:
-        if st.button("⏮", use_container_width=True, help="Anterior"):
+        if st.button("⏮", use_container_width=True, help=t("Anterior")):
             on_prev()
 
     with c4:
         if player.is_playing and not player.is_paused:
-            if st.button("⏸ Pausar", use_container_width=True):
+            if st.button(t("⏸ Pausar"), use_container_width=True):
                 on_pause()
         else:
-            if st.button("▶ Play", use_container_width=True):
+            if st.button(t("▶ Play"), use_container_width=True):
                 on_play()
 
     with c5:
-        if st.button("⏹ Stop", use_container_width=True, help="Parar"):
+        if st.button(t("⏹ Stop"), use_container_width=True, help=t("Parar")):
             on_stop()
 
     with c6:
-        if st.button("⏭", use_container_width=True, help="Proxima"):
+        if st.button("⏭", use_container_width=True, help=t("Proxima")):
             on_next()
 
     with c7:
@@ -282,7 +283,7 @@ def render_controls_bar(
 
     with c8:
         st.slider(
-            "Volume",
+            t("Volume"),
             min_value=0.0,
             max_value=1.0,
             value=float(player.volume),

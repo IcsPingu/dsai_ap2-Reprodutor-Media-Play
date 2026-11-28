@@ -43,7 +43,7 @@ def render_lyrics_editor(track):
         try:
             lines = _lines(edited)
         except ValueError as error:
-            st.error(str(error))
+            st.error(t(str(error)))
             return
         shift = st.number_input(t("Deslocar todos os tempos (s)"), -60.0, 60.0, 0.0, 0.1, key=f"{key}_shift")
         first, second, third = st.columns(3)

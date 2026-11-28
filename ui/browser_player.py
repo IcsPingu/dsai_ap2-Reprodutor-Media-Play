@@ -118,7 +118,7 @@ def render_browser_player(player):
         try:
             generation = history_state()["generation"]
         except ValueError as error:
-            st.error(str(error))
+            st.error(t(str(error)))
     error = st.session_state.pop("history_error", None)
     if error:
         st.error(error)

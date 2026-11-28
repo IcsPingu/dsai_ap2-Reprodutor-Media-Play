@@ -34,7 +34,7 @@ def _grid(items, prefix):
         for column, group in zip(st.columns(COLUMNS), items[start:start + COLUMNS]):
             with column:
                 _cover(group)
-                if st.button(group["name"], key=f"{prefix}_{group['kind']}_{group['key']}", width="stretch"):
+                if st.button(t(group["name"]), key=f"{prefix}_{group['kind']}_{group['key']}", width="stretch"):
                     st.session_state[STATE] = (group["kind"], group["key"])
                     st.rerun()
                 st.caption(_caption(group))
@@ -66,7 +66,7 @@ def _detail(player, library, kind, key):
     with left:
         _cover(group)
     with right:
-        st.markdown(f"### {group['name']}")
+        st.markdown(f"### {t(group['name'])}")
         st.caption(_caption(group))
         first, second = st.columns(2)
         if first.button(t("▶ Tocar tudo"), key="browse_play_all"):
