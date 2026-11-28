@@ -4,6 +4,7 @@ from datetime import date
 import streamlit as st
 from core.library import load_library
 from core.listening_history import history_state
+from core.i18n import t
 from core.retrospective import MONTHS, available_periods, retrospective
 
 
@@ -28,6 +29,15 @@ def render_retrospective():
     except ValueError as error:
         st.error(str(error))
         return
+    summary, goals = st.tabs([t("Resumo"), t("Conquistas e metas")])
+    with goals:
+        from ui.achievements import render_achievements
+        render_achievements(events)
+    with summary:
+        _summary(events)
+
+
+def _summary(events):
     years, months = available_periods(events)
     if not years:
         st.info("Ainda não há reproduções confirmadas. Ouça algumas músicas e volte aqui.")
