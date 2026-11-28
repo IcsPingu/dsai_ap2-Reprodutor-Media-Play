@@ -5,7 +5,9 @@
 body{font:16px system-ui;color:#ecf6ff;background:#112337;margin:0;padding:14px}
 audio{width:100%;margin:12px 0}button,select{padding:10px;margin:4px;color:#fff;background:#214767;border:1px solid #76baff;border-radius:6px;font:inherit}
 button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#title{overflow-wrap:anywhere}#status{min-height:24px}button:disabled{opacity:.5}
+#title{overflow-wrap:anywhere}
+#lyrics{max-height:150px;overflow-y:auto;margin:8px 0;padding:0 8px;list-style:none;border-left:3px solid #214767}#lyrics li{padding:2px 0;color:#9fb6cc}#lyrics li[aria-current=true]{color:#fff;font-weight:700}#lyrics[hidden]{display:none}
+#status{min-height:24px}button:disabled{opacity:.5}
 </style>
 <div id="title">Selecione uma faixa na biblioteca</div>
 <audio id="audio" controls preload="metadata" aria-label="Reprodutor de áudio"></audio>
@@ -18,6 +20,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:
 </div>
 <div id="status" role="status" aria-live="polite">Pronto</div>
 <div id="remaining" aria-label="Tempo estimado restante da fila"></div>
+<ol id="lyrics" aria-label="Letra" hidden></ol>
 <script>
 const audio=document.getElementById('audio');
 const title=document.getElementById('title');
@@ -25,7 +28,35 @@ const status=document.getElementById('status');
 const repeat=document.getElementById('repeat');
 let tracks=[], original=[], index=-1, command=-1, queueVersion=-1, sequence=0, applying=false, shuffled=false;
 let historyGeneration=null, historyLive=false, pendingHistory=[], attempt=null, listened=0, counted=false;
-let sampleTime=performance.now(), samplePosition=0;
+let sampleTime=performance.now(), samplePosition=0, lyricLine=-1;
+const lyricsList=document.getElementById('lyrics');
+function frameHeight(){send('streamlit:setFrameHeight',{height:lyricsList.hidden?280:450});}
+function renderLyrics(){
+  const lines=tracks[index]?.lyrics?.lines||[];
+  lyricLine=-1;
+  lyricsList.replaceChildren(...lines.map(line=>{const item=document.createElement('li');item.textContent=line.text||'♪';return item;}));
+  lyricsList.hidden=!lines.length;
+  frameHeight();
+  highlightLyrics();
+}
+// Letras e ganhos mudam sem nova versão da fila: atualizar sem recarregar o áudio.
+function refreshTrackData(queue){
+  const byEntry=new Map((queue||[]).map(t=>[t.entry_id,t]));
+  const before=JSON.stringify(tracks[index]?.lyrics||null);
+  for(const track of original){const update=byEntry.get(track.entry_id);if(update){track.lyrics=update.lyrics;track.gain_db=update.gain_db;}}
+  if(JSON.stringify(tracks[index]?.lyrics||null)!==before)renderLyrics();
+}
+function highlightLyrics(){
+  const lyrics=tracks[index]?.lyrics;
+  if(!lyrics?.synced)return;
+  let current=-1;
+  for(let i=0;i<lyrics.lines.length&&lyrics.lines[i].time<=audio.currentTime;i++)current=i;
+  if(current===lyricLine)return;
+  lyricsList.children[lyricLine]?.removeAttribute('aria-current');
+  lyricLine=current;
+  const item=lyricsList.children[current];
+  if(item){item.setAttribute('aria-current','true');lyricsList.scrollTop=item.offsetTop-lyricsList.offsetTop-60;}
+}
 function resetListeningSample(){sampleTime=performance.now();samplePosition=audio.currentTime||0;}
 function beginAttempt(){
   attempt=crypto.randomUUID();listened=0;counted=false;resetListeningSample();
@@ -64,7 +95,7 @@ function updateRemaining(){
   const display=(hours?`${hours}:`:'')+String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   document.getElementById('remaining').textContent=`Tempo estimado da fila: ${display} (sem repetições)`;
 }
-audio.ontimeupdate=()=>{updateRemaining();measureListening();};
+audio.ontimeupdate=()=>{updateRemaining();measureListening();highlightLyrics();};
 audio.onseeking=resetListeningSample;
 async function start(){
   try {await audio.play();}
@@ -76,6 +107,7 @@ function select(next, play=true, position=0, newAttempt=true){
   index=next;
   if(newAttempt || !attempt)beginAttempt(); else resetListeningSample();
   title.textContent=tracks[index].title;
+  renderLyrics();
   audio.src=tracks[index].src;
   audio.onloadedmetadata=()=>{
     audio.currentTime=Math.min(Math.max(position,0),audio.duration||0);
@@ -130,7 +162,7 @@ window.addEventListener('message',event=>{
   historyLive=Boolean(args.history_live);
   // Ao abrir o Histórico, entregar confirmações que aguardavam outro evento.
   if(opened&&pendingHistory.length&&command>=0)report(audio.paused?'paused':'playing','history');
-  if(args.command===command && args.queue_version===queueVersion)return;
+  if(args.command===command && args.queue_version===queueVersion){refreshTrackData(args.queue);return;}
   const transportChanged=args.command!==command;
   const current=tracks[index]?.entry_id;
   command=args.command;
@@ -147,16 +179,17 @@ window.addEventListener('message',event=>{
   for(const id of ['previous','next','stop','shuffle'])document.getElementById(id).disabled=!tracks.length;
   if(!transportChanged && index>=0){
     title.textContent=tracks[index].title;
+    renderLyrics();
     updateRemaining();
     report(audio.paused?'paused':'playing');
   }else{
     if(index<0)index=tracks.findIndex(t=>t.entry_id===args.selected);
     if(index>=0)select(index,args.playing,args.position,args.action==='play'&&(args.position===0||args.selected!==current));
-    else{applying=true;audio.pause();audio.removeAttribute('src');audio.load();applying=false;}
+    else{applying=true;audio.pause();audio.removeAttribute('src');audio.load();applying=false;renderLyrics();}
   }
-  send('streamlit:setFrameHeight',{height:280});
+  frameHeight();
 });
 send('streamlit:componentReady',{apiVersion:1});
-send('streamlit:setFrameHeight',{height:280});
+frameHeight();
 </script>
 </html>

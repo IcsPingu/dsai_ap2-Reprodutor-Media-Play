@@ -110,3 +110,20 @@ class BrowserEventCallbackTests(StorageCase):
                 browser_player.render_browser_player(player)
             self.assertIs(component.call_args.kwargs["history_live"], live)
             self.assertIs(component.call_args.kwargs["on_change"], browser_player.handle_browser_event)
+
+
+class BrowserLyricsTests(StorageCase):
+    def test_component_receives_lyrics_per_track(self):
+        from core.lyrics import save_lyrics
+        path = Path(self.root) / "local.wav"
+        path.write_bytes(b"local audio fixture")
+        track = dict(_queue_id="entry", id="local", filepath=str(path), title="Local")
+        save_lyrics("local", "[00:01]Linha")
+        player = SimpleNamespace(
+            queue=[track], get_current_track=lambda: track, queue_version=1, command_version=1,
+            is_playing=False, is_paused=False, _paused_at_pos=0, volume=.8, repeat_mode="off",
+        )
+        with patch.object(browser_player, "_component", return_value=None) as component:
+            browser_player.render_browser_player(player)
+        sent = component.call_args.kwargs["queue"][0]["lyrics"]
+        self.assertEqual(sent["lines"], [{"time": 1.0, "text": "Linha"}])

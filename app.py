@@ -254,6 +254,8 @@ if menu == "🎧 Tocando Agora":
                         st.rerun()
                     else:
                         st.warning("Selecione uma imagem primeiro.")
+            from ui.lyrics import render_lyrics_manager
+            render_lyrics_manager(current_tr)
 
     with col_right:
         st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)

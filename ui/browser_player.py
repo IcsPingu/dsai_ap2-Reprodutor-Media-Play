@@ -9,6 +9,7 @@ from core.library import resolve_filepath
 from core.sources import is_local_track
 from core.user_storage import user_directory, select_user
 from core.listening_history import history_state, record_confirmation
+from core.lyrics import track_lyrics
 
 _component = components.declare_component("media_play_browser", path=str(Path(__file__).parent / "browser_player"))
 
@@ -83,6 +84,7 @@ def render_browser_player(player):
             "id": track["id"], "title": track.get("title", ""),
             "entry_id": track["_queue_id"], "duration": track.get("duration", 0),
             "src": f"data:{audio_mime_type(path)};base64,{base64.b64encode(content).decode()}",
+            "lyrics": track_lyrics(dict(track, filepath=path)),
         })
     track = player.get_current_track()
     _component(
