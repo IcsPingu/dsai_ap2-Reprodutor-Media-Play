@@ -15,7 +15,6 @@ from core.library import (
     set_favorite,
     scan_directory,
     import_files,
-    update_track_metadata,
     import_uploaded_files,
     open_folder_picker_dialog,
     save_custom_cover,
@@ -297,6 +296,8 @@ elif menu == "📚 Biblioteca de Mídias":
         st.warning("Nenhuma música encontrada na biblioteca.")
     else:
         st.markdown(f"**Exibindo {len(filtered_lib)} de {len(library)} faixas**")
+        from ui.tag_editor import render_batch_editor
+        render_batch_editor(filtered_lib)
 
         # Botão para reproduzir todas na fila
         if st.button("▶ Reproduzir Áudios Locais da Biblioteca"):
@@ -354,31 +355,8 @@ elif menu == "📚 Biblioteca de Mídias":
 
             with c_edit:
                 with st.popover("✏️ Editar"):
-                    st.markdown(f"**Editar Metadados e Capa: {track['title']}**")
-                    uploaded_c = st.file_uploader(
-                        "🖼️ Alterar Capa:",
-                        type=["png", "jpg", "jpeg", "webp"],
-                        key=f"edit_cover_{track['id']}",
-                    )
-                    new_t = st.text_input("Título", value=track["title"], key=f"edit_t_{track['id']}")
-                    new_a = st.text_input("Artista", value=track["artist"], key=f"edit_a_{track['id']}")
-                    new_al = st.text_input("Álbum", value=track["album"], key=f"edit_al_{track['id']}")
-                    new_g = st.text_input("Gênero", value=track["genre"], key=f"edit_g_{track['id']}")
-                    new_y = st.text_input("Ano", value=track["year"], key=f"edit_y_{track['id']}")
-
-                    if st.button("Salvar Alterações", key=f"save_edit_{track['id']}"):
-                        if not new_t.strip() and not is_local_track(track):
-                            st.error("Informe o título da música.")
-                            continue
-                        if uploaded_c:
-                            save_custom_cover(track["id"], uploaded_c)
-                        update_track_metadata(
-                            track["id"],
-                            {"title": new_t, "artist": new_a, "album": new_al, "genre": new_g, "year": new_y},
-                        )
-                        st.session_state.library = load_library()
-                        st.toast("Metadados e capa atualizados com sucesso! 🎨")
-                        st.rerun()
+                    from ui.tag_editor import render_track_editor
+                    render_track_editor(track)
 
     st.markdown("</div>", unsafe_allow_html=True)
 
