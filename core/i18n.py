@@ -15,6 +15,7 @@ LANGUAGES = {
 }
 # Idiomas adicionados depois: cada um entra aqui junto com o seu catálogo em locales/.
 EXTRA_LANGUAGES = {
+    "fi": "Suomi",
     "nb": "Norsk bokmål",
     "da": "Dansk",
     "sv": "Svenska",
