@@ -34,6 +34,8 @@ def render_listening_history(player):
     else:
         st.info("Nenhuma reprodução confirmada neste período.")
     library = load_library()
+    from ui.history_export import render_history_export
+    render_history_export(state["events"], library)
     st.markdown("#### Ouvidas recentemente")
     pages = max(1, (len(events) + 19) // 20)
     page = st.selectbox("Página do histórico", list(range(1, pages + 1)))
