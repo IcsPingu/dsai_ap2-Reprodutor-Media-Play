@@ -146,6 +146,7 @@ def render_browser_player(player):
             "replaygain": replaygain_db(path),
             "bookmarks": [item.get("position", 0) for item in marks.get(track["id"], [])],
         })
+    _remember_queue(player)
     track = player.get_current_track()
     _component(
         queue=queue, selected=track["_queue_id"] if track else None,
@@ -183,3 +184,20 @@ def start_lyrics_sync(track_id, lines):
 
 def cancel_lyrics_sync():
     st.session_state.pop(SYNC_KEY, None)
+
+
+def _remember_queue(player):
+    """Gravar a última fila só quando ela, a faixa atual ou a posição mudam."""
+    from core.playback_queue import EditableQueue
+    if user_directory() is None or not isinstance(player, EditableQueue):
+        return
+    from core.queue_memory import clear_last_queue, save_last_queue
+    position = getattr(player, "_paused_at_pos", 0) or 0
+    signature = (player.queue_version, player.current_index, int(position // 5), player.repeat_mode)
+    if st.session_state.get("queue_memory_signature") == signature:
+        return
+    st.session_state["queue_memory_signature"] = signature
+    if player.queue:
+        save_last_queue(player)
+    else:
+        clear_last_queue()
