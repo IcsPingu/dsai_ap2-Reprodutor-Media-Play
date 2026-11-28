@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
+from core.i18n import N_
 from core.library_filters import normalized
 from core.listening_history import LOCAL_ZONE
 from core.playback_queue import duration_seconds
@@ -120,37 +121,37 @@ def achievements(events, library, playlists=()):
     ordered = sorted(events, key=lambda event: event["played_at"])
     lookup = {track["id"]: track for track in library}
     result = []
-    for target, key, title in ((1, "first", "Primeira música"), (10, "plays_10", "10 reproduções"),
-                               (100, "plays_100", "100 reproduções"), (1000, "plays_1000", "1.000 reproduções")):
-        result.append(_entry(key, title, "Reproduções confirmadas no total.", target,
+    for target, key, title in ((1, "first", N_("Primeira música")), (10, "plays_10", N_("{target} reproduções")),
+                               (100, "plays_100", N_("{target} reproduções")), (1000, "plays_1000", N_("{target} reproduções"))):
+        result.append(_entry(key, title, N_("Reproduções confirmadas no total."), target,
                              _when_reached(ordered, target), len(ordered)))
     for target in (3, 7, 30):
         reached, best = _streak(ordered, target)
-        result.append(_entry(f"streak_{target}", f"Sequência de {target} dias", "Dias seguidos com pelo menos uma reprodução.",
+        result.append(_entry(f"streak_{target}", N_("Sequência de {target} dias"), N_("Dias seguidos com pelo menos uma reprodução."),
                              target, reached, best))
     artist = lambda event: normalized(event.get("artist", "")) if _known(event.get("artist", "")) else ""
     for target in (10, 50):
         reached, count = _distinct_reached(ordered, target, artist)
-        result.append(_entry(f"artists_{target}", f"{target} artistas", "Artistas diferentes ouvidos.", target, reached, count))
+        result.append(_entry(f"artists_{target}", N_("{target} artistas"), N_("Artistas diferentes ouvidos."), target, reached, count))
     genre = lambda event: normalized(lookup.get(event["track_id"], {}).get("genre", "")) \
         if _known(lookup.get(event["track_id"], {}).get("genre", "")) else ""
     reached, count = _distinct_reached(ordered, 5, genre)
-    result.append(_entry("genres_5", "Explorador de gêneros", "Cinco gêneros diferentes.", 5, reached, count))
+    result.append(_entry("genres_5", N_("Explorador de gêneros"), N_("Cinco gêneros diferentes."), 5, reached, count))
     night = lambda event: _local(event).hour < 5
     early = lambda event: 5 <= _local(event).hour < 8
-    result.append(_entry("night_owl", "Coruja", "10 reproduções entre 0h e 5h.", 10,
+    result.append(_entry("night_owl", N_("Coruja"), N_("10 reproduções entre 0h e 5h."), 10,
                          _when_reached(ordered, 10, night), sum(map(night, ordered))))
-    result.append(_entry("early_bird", "Madrugador", "10 reproduções entre 5h e 8h.", 10,
+    result.append(_entry("early_bird", N_("Madrugador"), N_("10 reproduções entre 5h e 8h."), 10,
                          _when_reached(ordered, 10, early), sum(map(early, ordered))))
     reached, best = _daily(ordered, lookup, 3600)
-    result.append(_entry("marathon", "Maratona", "60 minutos ouvidos em um dia.", 60, reached, int(best // 60)))
+    result.append(_entry("marathon", N_("Maratona"), N_("60 minutos ouvidos em um dia."), 60, reached, int(best // 60)))
     reached, share = _album(ordered, library)
-    result.append(_entry("full_album", "Álbum completo", "Todas as faixas de um álbum com 3 ou mais faixas.",
+    result.append(_entry("full_album", N_("Álbum completo"), N_("Todas as faixas de um álbum com 3 ou mais faixas."),
                          100, reached, int(share * 100)))
-    result.append(_entry("curator", "Curador", "Cinco playlists criadas.", 5,
+    result.append(_entry("curator", N_("Curador"), N_("Cinco playlists criadas."), 5,
                          "" if len(playlists) >= 5 else None, len(playlists)))
     reached, best = _repeat(ordered, 10)
-    result.append(_entry("on_repeat", "No repeat", "A mesma música 10 vezes em um dia.", 10, reached, best))
+    result.append(_entry("on_repeat", N_("No repeat"), N_("A mesma música 10 vezes em um dia."), 10, reached, best))
     return result
 
 

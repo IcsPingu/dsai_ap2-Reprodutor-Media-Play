@@ -1,5 +1,6 @@
 """Group the library by artist, album or genre for the cover grid."""
 
+from core.i18n import N_
 from collections import Counter
 
 from core.library_filters import normalized
@@ -7,7 +8,7 @@ from core.playback_queue import duration_seconds
 
 KINDS = ("artist", "album", "genre")
 UNKNOWN = {"artista desconhecido", "album desconhecido", "genero desconhecido", "", "n/a"}
-UNKNOWN_LABEL = {"artist": "Artista desconhecido", "album": "Álbum desconhecido", "genre": "Gênero desconhecido"}
+UNKNOWN_LABEL = {"artist": N_("Artista desconhecido"), "album": N_("Álbum desconhecido"), "genre": N_("Gênero desconhecido")}
 
 
 def _value(track, kind):

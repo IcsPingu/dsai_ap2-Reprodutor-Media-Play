@@ -3,11 +3,11 @@
 import json
 from pathlib import Path
 
-from core.i18n import LANGUAGES
+from core.i18n import N_, LANGUAGES
 from core.user_storage import atomic_json, scoped_path, serialized
 
-PAGES = ("🎧 Tocando Agora", "📚 Biblioteca de Mídias", "🎵 Playlists", "📁 Importar Áudios", "📊 Histórico",
-         "✨ Descobrir", "🎁 Retrospectiva", "🎙️ Podcasts", "🧹 Organizar", "⚙️ Configurações")
+PAGES = (N_("🎧 Tocando Agora"), N_("📚 Biblioteca de Mídias"), N_("🎵 Playlists"), N_("📁 Importar Áudios"), N_("📊 Histórico"),
+         N_("✨ Descobrir"), N_("🎁 Retrospectiva"), N_("🎙️ Podcasts"), N_("🧹 Organizar"), N_("⚙️ Configurações"))
 DEFAULTS = {"language": "", "start_page": PAGES[0], "page_size": 50, "restore_queue": True, "confirm_clear_queue": True}
 LEGACY_FILE = "storage/preferences.json"
 

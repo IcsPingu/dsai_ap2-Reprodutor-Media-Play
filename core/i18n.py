@@ -42,6 +42,8 @@ def placeholders(text):
 
 def t(text, **values):
     """Translate `text` to the current language; missing entries fall back to Portuguese."""
+    if not isinstance(text, str):
+        return str(text)
     translated = catalog(_language.get()).get(text, text)
     if not values:
         return translated
@@ -59,3 +61,8 @@ def best_language(accept_language):
             if candidate in LANGUAGES:
                 return candidate
     return SOURCE
+
+
+def N_(text):
+    """Mark a constant for translation where it is defined; `t()` translates it on display."""
+    return text

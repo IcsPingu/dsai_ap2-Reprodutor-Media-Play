@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 
+from core.i18n import N_
 from core.user_storage import scoped_path, accessible_path, serialized
 
 MAX_BYTES = 256 * 1024
@@ -149,19 +150,19 @@ def track_lyrics(track):
     except ValueError:
         return None
     if uploaded.is_file():
-        return dict(parse_lrc(uploaded.read_bytes()), source="upload")
+        return dict(parse_lrc(uploaded.read_bytes()), source=N_("upload"))
     filepath = track.get("filepath", "")
     sidecar = _sidecar(filepath)
     if sidecar is not None:
         parsed = parse_lrc(sidecar)
         if parsed["lines"]:
-            return dict(parsed, source="arquivo .lrc")
+            return dict(parsed, source=N_("arquivo .lrc"))
     if filepath and Path(filepath).is_file():
         text = embedded_lyrics(filepath)
         if text:
             parsed = parse_lrc(text)
             if parsed["lines"]:
-                return dict(parsed, source="tag do arquivo")
+                return dict(parsed, source=N_("tag do arquivo"))
     return None
 
 

@@ -1,5 +1,6 @@
 """Verified tag edits on audio files, with restore on failure and batch edits."""
 
+from core.i18n import N_
 from io import BytesIO
 import os
 import re
@@ -15,8 +16,8 @@ from core.user_storage import accessible_path, serialized
 
 FIELDS = ("title", "artist", "album", "album_artist", "year", "genre", "track_number")
 BATCH_FIELDS = ("artist", "album", "album_artist", "year", "genre")
-LABELS = {"title": "Título", "artist": "Artista", "album": "Álbum", "album_artist": "Artista do álbum",
-          "year": "Ano", "genre": "Gênero", "track_number": "Número da faixa"}
+LABELS = {"title": N_("Título"), "artist": N_("Artista"), "album": N_("Álbum"), "album_artist": N_("Artista do álbum"),
+          "year": N_("Ano"), "genre": N_("Gênero"), "track_number": N_("Número da faixa")}
 MAX_TEXT = 200
 COVER_SIZE = 1000
 MAX_COVER_BYTES = 10 * 1024 * 1024

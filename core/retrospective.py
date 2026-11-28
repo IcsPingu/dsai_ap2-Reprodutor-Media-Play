@@ -1,13 +1,14 @@
 """Monthly or yearly listening summary ("Wrapped") from confirmed plays."""
 
+from core.i18n import N_
 from collections import Counter
 from datetime import date, datetime, timedelta
 
 from core.listening_history import LOCAL_ZONE
 from core.playback_queue import duration_seconds
 
-WEEKDAYS = ("Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom")
-MONTHS = ("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
+WEEKDAYS = (N_("Seg"), N_("Ter"), N_("Qua"), N_("Qui"), N_("Sex"), N_("Sáb"), N_("Dom"))
+MONTHS = (N_("Jan"), N_("Fev"), N_("Mar"), N_("Abr"), N_("Mai"), N_("Jun"), N_("Jul"), N_("Ago"), N_("Set"), N_("Out"), N_("Nov"), N_("Dez"))
 MAX_EVENT_SECONDS = 3600
 UNKNOWN = ("Artista Desconhecido", "Album Desconhecido", "Genero Desconhecido", "")
 

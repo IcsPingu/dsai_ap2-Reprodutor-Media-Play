@@ -79,12 +79,14 @@ def similar_to(track_id, library, playlists=(), events=(), limit=10):
     seed = tracks.get(track_id)
     if seed is None:
         raise ValueError("Escolha uma faixa local da biblioteca.")
-    reasons = defaultdict(list)
+    reasons, keys = defaultdict(list), defaultdict(list)
     scores = Counter()
 
-    def add(identity, points, reason):
+    def add(identity, points, template, **values):
+        # Texto em português para a API e (modelo, valores) para traduzir na interface.
         scores[identity] += points
-        reasons[identity].append(reason)
+        reasons[identity].append(template.format(**values))
+        keys[identity].append([template, values])
 
     for identity, track in tracks.items():
         if identity == track_id:
@@ -102,21 +104,22 @@ def similar_to(track_id, library, playlists=(), events=(), limit=10):
                 members = {track["id"] for track in evaluate(playlist["definition"], library, events)}
             except (KeyError, ValueError):
                 continue
-            label = f"na playlist inteligente {playlist.get('name', '')}"
+            label = ("na playlist inteligente {name}", playlist.get("name", ""))
         else:
             members = set(playlist.get("track_ids", []))
-            label = f"na playlist {playlist.get('name', '')}"
+            label = ("na playlist {name}", playlist.get("name", ""))
         if track_id in members:
             for identity in members - {track_id}:
                 if identity in tracks:
                     shared[identity].append(label)
     for identity, labels in shared.items():
-        for label in labels[:CAP]:
-            add(identity, 1, label)
+        for template, name in labels[:CAP]:
+            add(identity, 1, template, name=name)
     for pair, count in _sequences(events).items():
         if track_id in pair:
             (other,) = pair - {track_id}
             if other in tracks:
-                add(other, min(count, CAP), f"ouvidas em sequência {count}x")
+                add(other, min(count, CAP), "ouvidas em sequência {count}x", count=count)
     ranked = sorted(scores, key=lambda identity: (-scores[identity], normalized(tracks[identity].get("title", ""))))
-    return [{"track": tracks[identity], "score": scores[identity], "reasons": reasons[identity]} for identity in ranked[:limit]]
+    return [{"track": tracks[identity], "score": scores[identity], "reasons": reasons[identity],
+             "reason_keys": keys[identity]} for identity in ranked[:limit]]
