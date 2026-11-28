@@ -642,8 +642,8 @@ Implementadas as sete funcionalidades, cada uma com spec em SPEC/2026-11-28-*.md
 - Edição de tags e capa no arquivo (MP3, WAV, FLAC), conferida após gravar e restaurada em falha; edição em lote.
 - API REST FastAPI (uvicorn api.main:app) para biblioteca, playlists, fila e histórico, com tokens.
 Validação: 170 testes Python, cobertura do diff 91%, duplicação 0,55%, gitleaks sem achados,
-E2E de letras e equalizador no navegador; CI verde em 0b8685d.
-Observação: o commit da API (69b72fe) ficou com 575 linhas, acima do limite de 400.
+E2E de letras e equalizador no navegador; CI verde em c34cc98.
+Observação: o commit da API (8e0ffe4) ficou com 575 linhas, acima do limite de 400.
 
 ---
 

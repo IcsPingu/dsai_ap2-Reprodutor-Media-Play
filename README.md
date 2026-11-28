@@ -344,18 +344,18 @@ restaurado se algo falhar. **🏷️ Editar tags em lote** altera várias faixas
 **🔄 Reler tags do arquivo** traz de volta o que está gravado.
 Especificação: [Edição de tags](SPEC/2026-11-28-edicao-tags.md).
 
-## API REST
+## Documentação do núcleo (para desenvolvimento)
+
+O produto é o app Streamlit. A pasta `api/` não faz parte dele: é uma referência técnica
+de como as funções de `core/` (biblioteca, playlists, fila e histórico) são usadas fora
+da interface, com as mesmas regras de conta e validação, coberta por testes. Não é
+implantada nem divulgada aos usuários.
+
+Para explorar localmente as funções do núcleo pela documentação interativa:
 
 ```bash
 pip install -r requirements-api.txt
-uvicorn api.main:app --port 8000      # documentação em http://localhost:8000/docs
-curl -X POST localhost:8000/auth/token -H 'Content-Type: application/json' \
-     -d '{"username": "minha_conta", "password": "..."}'
-curl localhost:8000/tracks -H 'Authorization: Bearer <token>'
+uvicorn api.main:app --port 8000      # http://localhost:8000/docs
 ```
 
-Usa as mesmas contas e dados do app (`MEDIA_PLAY_DATA`). Rotas para biblioteca
-(`/tracks`), playlists (`/playlists`, com exportar e importar), fila (`/queue`) e
-histórico (`/history`, `/recommendations`, `/retrospective`). Tokens valem 12 h e ficam
-em memória; cinco senhas erradas bloqueiam a conta por 60 s. A fila da API é separada da
-fila da sessão no navegador. Especificação: [API REST](SPEC/2026-11-28-api-rest.md).
+Detalhes: [SPEC/2026-11-28-api-rest.md](SPEC/2026-11-28-api-rest.md).
