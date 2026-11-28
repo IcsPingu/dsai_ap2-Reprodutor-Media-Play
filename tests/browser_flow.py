@@ -113,7 +113,7 @@ def main():
                         executable_path=os.environ.get("BROWSER_EXECUTABLE") or None,
                         args=["--autoplay-policy=no-user-gesture-required"],
                     )
-                    page = browser.new_page(viewport={"width": 1600, "height": 1200})
+                    page = browser.new_page(viewport={"width": 1600, "height": 1200}, locale="pt-BR")
                     page.on("pageerror", lambda error: errors.append(str(error)))
                     page.goto(url)
                     page.get_by_label("Usuário", exact=True).fill("mixed_browser")
@@ -239,7 +239,7 @@ def main():
                     assert len(stored) == 5 and len(playlists[0]["track_ids"]) == 4
                     assert any(track["title"] == "Edited marker" for track in stored)
                     # Outra conta começa vazia; o primeiro usuário continua intacto.
-                    visitor = browser.new_context()
+                    visitor = browser.new_context(locale="pt-BR")
                     second = visitor.new_page()
                     second.goto(url)
                     second.get_by_label("Usuário", exact=True).fill("second_browser")

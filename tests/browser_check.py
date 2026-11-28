@@ -58,7 +58,7 @@ def run():
                 if executable:
                     options['executable_path'] = executable
                 browser = pw.chromium.launch(**options)
-                page = browser.new_page()
+                page = browser.new_page(locale='pt-BR')
                 page.goto(url)
                 page.get_by_label('Usuário', exact=True).fill('browser_test')
                 page.get_by_label('Senha', exact=True).fill('temporary-test-password')
@@ -139,7 +139,7 @@ def run():
                 page.screenshot(path='artifacts/browser-library.png', full_page=True)
                 assert page.get_by_test_id('stException').count() == 0
                 # A separate browser context cannot see the authenticated library.
-                visitor = browser.new_context()
+                visitor = browser.new_context(locale='pt-BR')
                 second = visitor.new_page()
                 second.goto(url)
                 expect(second.get_by_role('button', name='Continuar', exact=True)).to_be_visible()
