@@ -61,6 +61,9 @@ class AccountAudio(AudioFixtures):
         environment.start()
         self.addCleanup(environment.stop)
         self.addCleanup(reset_user, select_user(None))
+        legacy = patch.object(lyrics, "LEGACY_LYRICS_DIR", os.path.join(self.data.name, "legacy_lyrics"))
+        legacy.start()
+        self.addCleanup(legacy.stop)
 
 
 class SourceTests(AccountAudio):
