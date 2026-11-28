@@ -23,11 +23,18 @@ def _preferences():
                                 format_func=lambda code: t("Automático (navegador)") if not code else LANGUAGES[code])
         start = st.selectbox(t("Página inicial"), list(PAGES), index=PAGES.index(preferences["start_page"]), format_func=t)
         size = st.number_input(t("Faixas por página na Biblioteca"), 10, 200, preferences["page_size"], 10)
+        from core.themes import FONT_SCALES, THEMES
+        theme = st.selectbox(t("Tema"), list(THEMES), index=list(THEMES).index(preferences["theme"]),
+                             format_func=lambda key: t(THEMES[key]["label"]))
+        font = st.select_slider(t("Tamanho do texto"), FONT_SCALES, value=preferences["font_scale"],
+                                format_func=lambda value: f"{value}%")
+        motion = st.checkbox(t("Reduzir animações"), value=preferences["reduce_motion"])
         restore = st.checkbox(t("Restaurar a última fila ao entrar"), value=preferences["restore_queue"])
         confirm = st.checkbox(t("Pedir confirmação antes de limpar a fila"), value=preferences["confirm_clear_queue"])
         if st.form_submit_button(t("Salvar preferências")):
             save_preferences({"language": language, "start_page": start, "page_size": int(size),
-                              "restore_queue": restore, "confirm_clear_queue": confirm})
+                              "restore_queue": restore, "confirm_clear_queue": confirm,
+                              "theme": theme, "font_scale": int(font), "reduce_motion": motion})
             if language:
                 st.session_state["pending_language"] = language
             st.toast(t("Preferências salvas."))

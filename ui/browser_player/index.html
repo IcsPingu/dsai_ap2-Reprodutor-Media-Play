@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <style>
-body{font:16px system-ui;color:#ecf6ff;background:#112337;margin:0;padding:14px}
-audio{width:100%;margin:12px 0}button,select{padding:10px;margin:4px;color:#fff;background:#214767;border:1px solid #76baff;border-radius:6px;font:inherit}
+body{font:16px system-ui;color:var(--fg,#ecf6ff);background:var(--bg,#112337);margin:0;padding:14px}
+audio{width:100%;margin:12px 0}button,select{padding:10px;margin:4px;color:var(--fg,#fff);background:var(--button,#214767);border:1px solid var(--accent,#76baff);border-radius:6px;font:inherit}
 button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #title{overflow-wrap:anywhere}
 #lyrics{max-height:150px;overflow-y:auto;margin:8px 0;padding:0 8px;list-style:none;border-left:3px solid #214767}#lyrics li{padding:2px 0;color:#9fb6cc}#lyrics li[aria-current=true]{color:#fff;font-weight:700}#lyrics[hidden]{display:none}
@@ -33,6 +33,10 @@ let sampleTime=performance.now(), samplePosition=0, lyricLine=-1, labels={};
 // Extensões (visualizador, controles, sincronizador) registram funções aqui.
 const hooks={render:[],time:[],select:[],ended:[]};
 function L(text,values={}){return (labels[text]||text).replace(/\{(\w+)\}/g,(m,k)=>k in values?values[k]:m);}
+function applyTheme(theme){
+  for(const name of ['bg','fg','button','accent'])if(theme[name])document.documentElement.style.setProperty('--'+name,theme[name]);
+  document.documentElement.classList.toggle('reduce-motion',Boolean(theme.reduce_motion));
+}
 function translatePage(){
   document.querySelectorAll('[data-l]').forEach(el=>{el.textContent=L(el.dataset.l);});
   document.querySelectorAll('[data-la]').forEach(el=>{el.setAttribute('aria-label',L(el.dataset.la));});
@@ -225,6 +229,7 @@ window.addEventListener('message',event=>{
   }
   if(args.audio_settings)settings=args.audio_settings;
   if(args.labels){labels=args.labels;translatePage();}
+  if(args.theme)applyTheme(args.theme);
   hooks.render.forEach(h=>h(args));
   const acknowledged=new Set(args.history_acknowledgements||[]);
   pendingHistory=pendingHistory.filter(item=>!acknowledged.has(item.attempt_id));

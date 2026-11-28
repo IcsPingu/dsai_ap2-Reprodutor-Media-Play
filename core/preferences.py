@@ -8,7 +8,8 @@ from core.user_storage import atomic_json, scoped_path, serialized
 
 PAGES = (N_("🎧 Tocando Agora"), N_("📚 Biblioteca de Mídias"), N_("🎵 Playlists"), N_("📁 Importar Áudios"), N_("📊 Histórico"),
          N_("✨ Descobrir"), N_("🎁 Retrospectiva"), N_("🎙️ Podcasts"), N_("🧹 Organizar"), N_("⚙️ Configurações"))
-DEFAULTS = {"language": "", "start_page": PAGES[0], "page_size": 50, "restore_queue": True, "confirm_clear_queue": True}
+DEFAULTS = {"language": "", "start_page": PAGES[0], "page_size": 50, "restore_queue": True, "confirm_clear_queue": True,
+            "theme": "classic", "font_scale": 100, "reduce_motion": False}
 LEGACY_FILE = "storage/preferences.json"
 
 
@@ -24,7 +25,12 @@ def validate_preferences(values):
     size = result["page_size"]
     if isinstance(size, bool) or not isinstance(size, int) or not 10 <= size <= 200:
         raise ValueError("Itens por página: use de 10 a 200.")
-    for key in ("restore_queue", "confirm_clear_queue"):
+    from core.themes import FONT_SCALES, THEMES
+    if result["theme"] not in THEMES:
+        raise ValueError("Tema inválido.")
+    if isinstance(result["font_scale"], bool) or result["font_scale"] not in FONT_SCALES:
+        raise ValueError("Tamanho de fonte inválido.")
+    for key in ("restore_queue", "confirm_clear_queue", "reduce_motion"):
         if not isinstance(result[key], bool):
             raise ValueError("Preferência inválida.")
     return result

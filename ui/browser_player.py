@@ -160,6 +160,7 @@ def render_browser_player(player):
         history_live=st.session_state.get("navigation_menu") == HISTORY_MENU,
         audio_settings=load_audio_settings(),
         labels=player_labels(),
+        theme=_player_theme(),
         lyrics_sync=_sync_request(),
         position=player._paused_at_pos, volume=player.volume,
         repeat=player.repeat_mode, key=TRANSPORT_KEY, default=None,
@@ -201,3 +202,12 @@ def _remember_queue(player):
         save_last_queue(player)
     else:
         clear_last_queue()
+
+
+def _player_theme():
+    from core.preferences import load_preferences
+    from core.themes import player_theme
+    preferences = load_preferences()
+    colors = player_theme(preferences["theme"])
+    colors["reduce_motion"] = preferences["reduce_motion"]
+    return colors

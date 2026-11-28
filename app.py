@@ -97,6 +97,11 @@ if "identity" not in st.session_state:
     st.stop()
 
 select_user(st.session_state.identity)
+from core.themes import stylesheet
+_look = load_preferences()
+_css = stylesheet(_look["theme"], _look["font_scale"], _look["reduce_motion"])
+if _css:
+    st.markdown(f"<style>{_css}</style>", unsafe_allow_html=True)
 with st.sidebar:
     st.caption(t("Conta: {name}", name=st.session_state.identity))
     st.caption(t("Dados temporários neste deploy. Mantenha uma cópia das suas músicas."))
