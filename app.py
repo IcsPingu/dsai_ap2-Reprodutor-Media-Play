@@ -299,11 +299,15 @@ elif menu == "📚 Biblioteca de Mídias":
     sort_labels = {"Título": "title", "Artista": "artist", "Álbum": "album", "Duração": "duration", "Formato": "format"}
     sort_label = st.selectbox("Ordenar por", list(sort_labels))
     descending = st.checkbox("Ordem decrescente")
+    from ui.search_help import advanced_search
+    advanced = advanced_search(search_query)
     filtered_lib = filter_library(
-        library, search_query, formats, artists, albums, favorites, incomplete,
+        library, "" if advanced is not None else search_query, formats, artists, albums, favorites, incomplete,
         sort_labels[sort_label], descending,
         sources=[SOURCE_LABELS[source] for source in sources], platforms=platforms,
     )
+    if advanced is not None:
+        filtered_lib = advanced(filtered_lib)
 
     if not filtered_lib:
         st.warning("Nenhuma música encontrada na biblioteca.")
