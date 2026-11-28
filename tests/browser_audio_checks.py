@@ -70,9 +70,15 @@ def _wait(audio, condition, attempts=100):
 
 def check_visualizer(page, audio):
     from browser_flow import choose_rule_option
-    choose_rule_option(page, 'visualizer_mode', 'Ambos')
-    page.get_by_role('button', name='Aplicar ajustes de áudio').click()
-    assert _wait(audio, "mediaVisualizer.mode()==='both'"), 'Visualizer was not enabled'
+    # Reruns do player podem fechar o dropdown ou descartar o clique em Aplicar.
+    for _ in range(3):
+        choose_rule_option(page, 'visualizer_mode', 'Ambos')
+        expect(page.get_by_test_id('stApp')).to_have_attribute('data-test-script-state', 'notRunning')
+        page.get_by_role('button', name='Aplicar ajustes de áudio').click()
+        if _wait(audio, "mediaVisualizer.mode()==='both'"):
+            break
+    else:
+        raise AssertionError('Visualizer was not enabled')
     audio.evaluate('(a) => a.play()')
     drawn = '''(() => {
         const c=document.getElementById('live'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
