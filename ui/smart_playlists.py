@@ -139,6 +139,8 @@ def render_smart_playlists(player):
         st.error(f"Regras inválidas: {error}. Edite a playlist para corrigir.")
         tracks = []
     show_tracks(tracks)
+    from ui.playlist_io import render_playlist_export
+    render_playlist_export(playlist, tracks)
     if st.button("Reproduzir seleção inteligente", disabled=not tracks):
         if not any(is_local_track(track) for track in tracks):
             st.session_state.smart_playback_warning = (

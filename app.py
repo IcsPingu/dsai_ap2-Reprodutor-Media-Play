@@ -411,6 +411,9 @@ elif menu == "🎵 Playlists":
             st.toast(f"Playlist '{created['name']}' criada com sucesso! 🎉")
             st.rerun()
 
+    from ui.playlist_io import render_playlist_export, render_playlist_import
+    render_playlist_import(st.session_state.library)
+
     st.divider()
 
     playlists = [p for p in st.session_state.playlists if p.get("type") != "smart"]
@@ -449,6 +452,8 @@ elif menu == "🎵 Playlists":
                 delete_playlist(selected_pl["id"])
                 st.session_state.playlists = load_playlists()
                 st.rerun()
+
+        render_playlist_export(selected_pl, pl_tracks)
 
         st.markdown("#### Faixas da Playlist")
         if not pl_tracks:
