@@ -43,6 +43,8 @@ def check_queue_edits(page, frame, audio):
     wait_queue_update(audio, version)
     assert audio.evaluate('a=>a.__queueLoads') == 0, 'Remove reloaded current media'
     version = audio.evaluate('()=>queueVersion')
+    page.get_by_text('Confirmo limpar as próximas faixas', exact=True).click()
+    expect(page.get_by_role('button', name='Limpar próximas', exact=True)).to_be_enabled()
     page.get_by_role('button', name='Limpar próximas', exact=True).click()
     wait_queue_update(audio, version)
     assert audio.evaluate('a=>a.__queueLoads') == 0, 'Clear reloaded current media'

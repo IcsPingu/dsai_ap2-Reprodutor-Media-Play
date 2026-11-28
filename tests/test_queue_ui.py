@@ -41,6 +41,8 @@ class QueueUITests(unittest.TestCase):
         self.assertEqual(self.ids(), ["a", "b", "c"])
         self.click("Remover da fila", 1)
         self.assertEqual(self.ids(), ["a", "c"])
+        self.assertTrue(next(b for b in self.app.button if b.label == "Limpar próximas").disabled)
+        self.app.checkbox(key="queue_clear_confirm").check().run()
         self.click("Limpar próximas")
         self.assertEqual(self.ids(), ["a"])
         self.assertTrue(next(b for b in self.app.button if b.label == "Limpar próximas").disabled)
