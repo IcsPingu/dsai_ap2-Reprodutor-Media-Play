@@ -134,3 +134,47 @@ def serialized(function):
         with lock:
             return function(*args, **kwargs)
     return wrapped
+
+
+def change_password(name, current, new):
+    """Verify the current password, then store the new one with a fresh salt."""
+    name = account_name(name)
+    if authenticate(name, current) is None:
+        raise ValueError("Senha atual incorreta.")
+    if len(new) < 12:
+        raise ValueError("A senha deve ter pelo menos 12 caracteres.")
+    if new == current:
+        raise ValueError("A nova senha deve ser diferente da atual.")
+    salt = secrets.token_hex(32)
+    with database() as connection:
+        connection.execute("UPDATE accounts SET salt = ?, password = ? WHERE name = ?", (salt, password_hash(new, salt), name))
+
+
+def delete_account(name, password):
+    """Remove the account row and every file of the account."""
+    import shutil
+    name = account_name(name)
+    if authenticate(name, password) is None:
+        raise ValueError("Senha incorreta.")
+    token = select_user(name)
+    try:
+        directory = user_directory()
+    finally:
+        reset_user(token)
+    with database() as connection:
+        connection.execute("DELETE FROM accounts WHERE name = ?", (name,))
+    if directory is not None and directory.is_relative_to(data_root()):
+        shutil.rmtree(directory, ignore_errors=True)
+
+
+def storage_usage():
+    """Bytes per kind of file in the current account directory."""
+    directory = user_directory()
+    usage = {"media": 0, "podcasts": 0, "covers": 0, "data": 0}
+    if directory is None or not directory.exists():
+        return usage
+    for path in directory.rglob("*"):
+        if path.is_file():
+            top = path.relative_to(directory).parts[0]
+            usage[top if top in usage else "data"] += path.stat().st_size
+    return usage

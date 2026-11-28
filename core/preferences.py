@@ -1,0 +1,49 @@
+"""Per-account preferences."""
+
+import json
+from pathlib import Path
+
+from core.i18n import LANGUAGES
+from core.user_storage import atomic_json, scoped_path, serialized
+
+PAGES = ("🎧 Tocando Agora", "📚 Biblioteca de Mídias", "🎵 Playlists", "📁 Importar Áudios", "📊 Histórico",
+         "✨ Descobrir", "🎁 Retrospectiva", "🎙️ Podcasts", "🧹 Organizar", "⚙️ Configurações")
+DEFAULTS = {"language": "", "start_page": PAGES[0], "page_size": 50, "restore_queue": True, "confirm_clear_queue": True}
+LEGACY_FILE = "storage/preferences.json"
+
+
+def validate_preferences(values):
+    if not isinstance(values, dict):
+        raise ValueError("Preferências inválidas.")
+    result = dict(DEFAULTS)
+    result.update({key: value for key, value in values.items() if key in DEFAULTS})
+    if result["language"] not in ("", *LANGUAGES):
+        raise ValueError("Idioma inválido.")
+    if result["start_page"] not in PAGES:
+        raise ValueError("Página inicial inválida.")
+    size = result["page_size"]
+    if isinstance(size, bool) or not isinstance(size, int) or not 10 <= size <= 200:
+        raise ValueError("Itens por página: use de 10 a 200.")
+    for key in ("restore_queue", "confirm_clear_queue"):
+        if not isinstance(result[key], bool):
+            raise ValueError("Preferência inválida.")
+    return result
+
+
+def _path():
+    return Path(scoped_path(LEGACY_FILE, "preferences.json"))
+
+
+@serialized
+def load_preferences():
+    try:
+        return validate_preferences(json.loads(_path().read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return dict(DEFAULTS)
+
+
+@serialized
+def save_preferences(values):
+    values = validate_preferences(dict(load_preferences(), **values))
+    atomic_json(_path(), values)
+    return values
