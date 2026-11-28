@@ -214,6 +214,8 @@ def _player_theme():
     preferences = load_preferences()
     colors = player_theme(preferences["theme"])
     colors["reduce_motion"] = preferences["reduce_motion"]
+    from core.i18n import is_rtl
+    colors["rtl"] = is_rtl()
     return colors
 
 

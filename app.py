@@ -69,6 +69,11 @@ if "language" not in st.session_state:
 with st.sidebar:
     st.selectbox(t("🌐 Idioma / Language"), list(LANGUAGES), format_func=LANGUAGES.get, key="language")
 set_language(st.session_state.language)
+from core.i18n import is_rtl
+if is_rtl():
+    # Escrita da direita para a esquerda: texto e barra lateral espelhados, números e códigos intactos.
+    st.markdown("<style>.stApp, section[data-testid='stSidebar'] { direction: rtl; text-align: right; }"
+                ".stApp code, .stApp pre, .stApp input[type='number'] { direction: ltr; }</style>", unsafe_allow_html=True)
 
 # Authentication precedes every library or playlist read.
 if "identity" not in st.session_state:

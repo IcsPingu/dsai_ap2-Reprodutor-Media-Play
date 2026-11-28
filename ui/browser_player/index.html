@@ -36,6 +36,7 @@ function L(text,values={}){return (labels[text]||text).replace(/\{(\w+)\}/g,(m,k
 function applyTheme(theme){
   for(const name of ['bg','fg','button','accent'])if(theme[name])document.documentElement.style.setProperty('--'+name,theme[name]);
   document.documentElement.classList.toggle('reduce-motion',Boolean(theme.reduce_motion));
+  document.documentElement.dir=theme.rtl?'rtl':'ltr';
 }
 function translatePage(){
   document.querySelectorAll('[data-l]').forEach(el=>{el.textContent=L(el.dataset.l);});

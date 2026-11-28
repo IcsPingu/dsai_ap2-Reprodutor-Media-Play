@@ -13,6 +13,12 @@ LANGUAGES = {
     "it": "Italiano", "de": "Deutsch", "nl": "Nederlands", "pl": "Polski", "ru": "Русский",
     "tr": "Türkçe", "ja": "日本語", "zh": "中文（简体）", "ko": "한국어",
 }
+# Idiomas adicionados depois: cada um entra aqui junto com o seu catálogo em locales/.
+EXTRA_LANGUAGES = {
+}
+LANGUAGES.update(EXTRA_LANGUAGES)
+RTL = {"ar", "he", "fa", "ur"}
+ALIASES = {"no": "nb", "nn": "nb", "tl": "fil", "iw": "he", "in": "id"}
 _language = ContextVar("language", default=SOURCE)
 
 
@@ -58,6 +64,7 @@ def best_language(accept_language):
     for part in str(accept_language or "").split(","):
         code = part.split(";")[0].strip().lower()
         for candidate in (code, code.split("-")[0]):
+            candidate = ALIASES.get(candidate, candidate)
             if candidate in LANGUAGES:
                 return candidate
     return SOURCE
@@ -66,3 +73,8 @@ def best_language(accept_language):
 def N_(text):
     """Mark a constant for translation where it is defined; `t()` translates it on display."""
     return text
+
+
+def is_rtl(code=None):
+    """Arabic, Hebrew, Persian and Urdu are written right to left."""
+    return (code or _language.get()) in RTL

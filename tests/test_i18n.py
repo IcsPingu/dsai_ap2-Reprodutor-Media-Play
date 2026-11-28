@@ -107,3 +107,15 @@ import unittest.mock  # noqa: E402
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RightToLeftTests(unittest.TestCase):
+    def tearDown(self):
+        i18n.set_language("pt")
+
+    def test_rtl_and_aliases(self):
+        self.assertTrue(i18n.is_rtl("ar"))
+        self.assertFalse(i18n.is_rtl("en"))
+        i18n.set_language("pt")
+        self.assertFalse(i18n.is_rtl())
+        self.assertEqual(i18n.ALIASES["no"], "nb")
