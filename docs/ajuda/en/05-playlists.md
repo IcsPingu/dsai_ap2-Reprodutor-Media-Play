@@ -1,0 +1,27 @@
+# Playlists
+
+## Manual
+Create them in **🎵 Playlists**, add tracks from the Library and reorder or remove whenever you
+like.
+
+## Smart
+Rules pick the tracks automatically:
+- text (title, artist, album, genre), format, duration, favorite, incomplete metadata, source
+  and platform;
+- **rating**, **plays**, **last played** and **never played**.
+
+Combine rules with **All (AND)** or **Any (OR)** and use **subgroups** to mix both, for
+example: favorites **OR** (rock **AND** longer than 5 minutes).
+
+## Import and export
+Every playlist downloads as M3U, PLS or JSON. To import, upload one of those files; the **path
+mapping** (`C:\Music => /home/me/Music`) helps when the playlist came from another computer.
+Paths are only compared with the library, never opened.
+
+## Queue
+- **Play next** and **Add to the end** do not interrupt the current song.
+- Only upcoming tracks can be moved or removed.
+- **🔀 Smart shuffle** avoids the same artist twice in a row and favors less played tracks.
+- **BPM up/down** sorts by the tempo measured in the browser.
+- **💾 Save queue as playlist** keeps the current order.
+- The last queue comes back paused at the next sign-in (you can turn this off in Settings).

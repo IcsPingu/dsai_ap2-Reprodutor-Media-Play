@@ -549,6 +549,10 @@ elif menu == "🎙️ Podcasts":
     from ui.podcasts import render_podcasts
     render_podcasts(player)
 
+elif menu == "❓ Ajuda":
+    from ui.help import render_help
+    render_help()
+
 elif menu == "⚙️ Configurações":
     from ui.settings import render_settings
     render_settings()
