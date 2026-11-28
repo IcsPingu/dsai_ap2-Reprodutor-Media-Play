@@ -4,7 +4,7 @@ import unittest
 from contextlib import ExitStack
 from unittest.mock import patch
 
-from core import library, playlist
+from core import library, playlist, lyrics, audio_settings
 from core.user_storage import select_user, reset_user
 
 
@@ -29,6 +29,10 @@ class StorageCase(unittest.TestCase):
         for name, value in values.items():
             self.stack.enter_context(patch.object(library, name, value))
         self.stack.enter_context(patch.object(playlist, "STORAGE_DIR", self.root))
+        self.stack.enter_context(patch.object(lyrics, "LEGACY_LYRICS_DIR", os.path.join(self.root, "lyrics")))
+        self.stack.enter_context(patch.object(
+            audio_settings, "LEGACY_SETTINGS", os.path.join(self.root, "audio_settings.json")
+        ))
         self.stack.enter_context(patch.object(
             playlist, "PLAYLISTS_JSON", os.path.join(self.root, "playlists.json")
         ))
