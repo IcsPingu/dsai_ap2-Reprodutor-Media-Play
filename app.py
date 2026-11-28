@@ -277,9 +277,18 @@ elif menu == "📚 Biblioteca de Mídias":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
     st.subheader("📚 Biblioteca de Músicas")
 
-    search_query = st.text_input("🔍 Buscar por título, artista ou álbum:", "")
-
     library = st.session_state.library
+    from core.i18n import t
+    views = {"list": t("Lista"), "artist": t("Artistas"), "album": t("Álbuns"), "genre": t("Gêneros")}
+    view = st.radio(t("Exibir"), list(views), format_func=views.get, horizontal=True, key="library_view")
+    if view != "list":
+        from ui.browse import render_browse
+        render_browse(player, library, view)
+        st.markdown("</div>", unsafe_allow_html=True)
+        st.stop()
+    st.session_state.pop("browse_open", None)
+
+    search_query = st.text_input("🔍 Buscar por título, artista ou álbum:", "")
     sources = st.multiselect("Origem", list(SOURCE_LABELS))
     platforms = st.multiselect("Plataforma", sorted({track_platform(t) for t in library}))
     formats = st.multiselect("Formato", ["mp3", "wav", "flac"])
