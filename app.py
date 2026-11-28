@@ -46,42 +46,75 @@ from ui.components import (
 CSS_FILE = os.path.join("assets", "style.css")
 load_css(CSS_FILE)
 
+from core.i18n import LANGUAGES, best_language, set_language, t
+from core.preferences import PAGES, load_preferences
+
+# Preferências da conta valem a partir do primeiro carregamento após o login.
+if "identity" in st.session_state and "preferences_loaded" not in st.session_state:
+    select_user(st.session_state.identity)
+    preferences = load_preferences()
+    st.session_state.preferences_loaded = True
+    if preferences["language"]:
+        st.session_state.pending_language = preferences["language"]
+    st.session_state.setdefault("navigation_menu", preferences["start_page"])
+# Trocas de idioma feitas depois do seletor ser desenhado chegam como pendentes.
+if st.session_state.get("pending_language") in LANGUAGES:
+    st.session_state.language = st.session_state.pop("pending_language")
+if "language" not in st.session_state:
+    try:
+        accept = st.context.headers.get("Accept-Language", "")
+    except Exception:
+        accept = ""
+    st.session_state.language = best_language(accept)
+with st.sidebar:
+    st.selectbox("🌐 Idioma / Language", list(LANGUAGES), format_func=LANGUAGES.get, key="language")
+set_language(st.session_state.language)
+
 # Authentication precedes every library or playlist read.
 if "identity" not in st.session_state:
     select_user(None)
-    st.title("Sua biblioteca musical")
-    st.caption("Entre para acessar músicas e playlists da sua conta.")
-    st.info("Demonstração com dados temporários: contas, músicas e playlists podem ser perdidas quando o Streamlit reiniciar. Guarde os arquivos originais.")
+    st.title(t("Sua biblioteca musical"))
+    st.caption(t("Entre para acessar músicas e playlists da sua conta."))
+    st.info(t("Demonstração com dados temporários: contas, músicas e playlists podem ser perdidas quando o Streamlit reiniciar. Guarde os arquivos originais."))
     with st.form("account_login"):
-        username = st.text_input("Usuário", max_chars=40)
-        password = st.text_input("Senha", type="password", max_chars=256)
-        action = st.radio("Ação", ["Entrar", "Criar conta"], horizontal=True)
-        submitted = st.form_submit_button("Continuar")
+        username = st.text_input(t("Usuário"), max_chars=40)
+        password = st.text_input(t("Senha"), type="password", max_chars=256)
+        action = st.radio(t("Ação"), ["Entrar", "Criar conta"], format_func=t, horizontal=True)
+        submitted = st.form_submit_button(t("Continuar"))
     if submitted:
         try:
             identity = register(username, password) if action == "Criar conta" else authenticate(username, password)
             if identity:
+                language = st.session_state.get("language")
                 st.session_state.clear()
                 st.session_state.identity = identity
+                st.session_state.pending_language = language
                 st.rerun()
             else:
-                st.error("Usuário ou senha inválidos.")
+                st.error(t("Usuário ou senha inválidos."))
         except ValueError as error:
-            st.error(str(error))
+            st.error(t(str(error)))
     st.stop()
 
 select_user(st.session_state.identity)
 with st.sidebar:
-    st.caption(f"Conta: {st.session_state.identity}")
-    st.caption("Dados temporários neste deploy. Mantenha uma cópia das suas músicas.")
-    if st.button("Sair"):
+    st.caption(t("Conta: {name}", name=st.session_state.identity))
+    st.caption(t("Dados temporários neste deploy. Mantenha uma cópia das suas músicas."))
+    if st.button(t("Sair")):
+        language = st.session_state.get("language")
         st.session_state.clear()
+        st.session_state.pending_language = language
         select_user(None)
         st.rerun()
 
 # Inicialização do estado da sessão (st.session_state)
 if "player" not in st.session_state:
     st.session_state.player = AudioPlayer(browser=True)
+    if load_preferences()["restore_queue"]:
+        from core.queue_memory import restore_into
+        restored = restore_into(st.session_state.player, load_library())
+        if restored:
+            st.session_state.queue_restored = restored
 
 if "library" not in st.session_state:
     st.session_state.library = load_library()
@@ -168,10 +201,11 @@ with st.sidebar:
     )
     st.divider()
 
+    # O rótulo em português é o identificador estável da página; só a exibição é traduzida.
     menu = st.radio(
-        "Navegação",
-        ["🎧 Tocando Agora", "📚 Biblioteca de Mídias", "🎵 Playlists", "📁 Importar Áudios", "📊 Histórico",
-         "✨ Descobrir", "🎁 Retrospectiva", "🎙️ Podcasts"],
+        t("Navegação"),
+        list(PAGES),
+        format_func=t,
         label_visibility="collapsed",
         key="navigation_menu",
     )
@@ -323,7 +357,10 @@ elif menu == "📚 Biblioteca de Mídias":
         st.divider()
 
         # Tabela de Músicas
-        for idx, track in enumerate(filtered_lib):
+        page_size = load_preferences()["page_size"]
+        pages = max(1, (len(filtered_lib) + page_size - 1) // page_size)
+        page = st.number_input(t("Página"), 1, pages, 1, key="library_page") if pages > 1 else 1
+        for idx, track in enumerate(filtered_lib[(page - 1) * page_size:page * page_size]):
             c_act, c_title, c_artist, c_album, c_dur, c_pl, c_edit = st.columns([2.2, 3.5, 2.5, 2, 1, 1.5, 1])
 
             with c_act:
@@ -492,6 +529,14 @@ elif menu == "🎁 Retrospectiva":
 elif menu == "🎙️ Podcasts":
     from ui.podcasts import render_podcasts
     render_podcasts(player)
+
+elif menu == "⚙️ Configurações":
+    from ui.settings import render_settings
+    render_settings()
+
+elif menu == "🧹 Organizar":
+    from ui.organize import render_organize
+    render_organize()
 
 elif menu == "📁 Importar Áudios":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
