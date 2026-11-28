@@ -644,3 +644,32 @@ Implementadas as sete funcionalidades, cada uma com spec em SPEC/2026-11-28-*.md
 Validação: 170 testes Python, cobertura do diff 91%, duplicação 0,55%, gitleaks sem achados,
 E2E de letras e equalizador no navegador; CI verde em 0b8685d.
 Observação: o commit da API (69b72fe) ficou com 575 linhas, acima do limite de 400.
+
+---
+
+# AP2 — 2026-11-28 — Podcasts, idiomas, visualizador e mais 14 funcionalidades
+
+## Pedido de David Tavares
+
+bote no prompts md
+implemente isso
+
+| # | Funcionalidade | Tamanho |
+|---|---|---|
+| 1 | Podcasts por RSS: nova aba, assinar, baixar, retomar e marcar como ouvido | 3 mil |
+| 2 | Interface em PT/EN em todas as telas atuais (bote todas as linguas existentes, alem de pt e en, italiano, alemao, etc) | 2,5–3 mil |
+| 3 | Visualizador de áudio no player atual (espectro e forma de onda) | 2,5 mil |
+| 4 | Navegação por artista, álbum e gênero na Biblioteca, com grade de capas | 2 mil |
+| 5 | Playlists inteligentes v2: grupos E/OU e regras pelo histórico | 2 mil |
+| 6 | Conquistas e metas na aba Histórico ou Retrospectiva | 2 mil |
+| 7 | Editor e sincronizador de letras: marcar o tempo de cada linha tocando a música e salvar o .lrc | 1,5 mil |
+| 8 | Configurações da conta: trocar senha, excluir conta, preferências | 1,5 mil |
+| 9 | Backup e restauração da conta em zip | 1,5 mil |
+| 10 | Duplicatas e limpeza da biblioteca | 1,5 mil |
+| 11 | Busca avançada com sintaxe na Biblioteca | 1,5 mil |
+| 12 | Marcadores, loop A-B, velocidade, timer para dormir e atalhos de teclado no player | 1,5 mil |
+| 13 | Fila v2: salvar a fila como playlist e restaurar a última fila ao entrar | 1 mil |
+| 14 | Organizar arquivos pelas tags, com prévia | 1 mil |
+| 15 | Rádios online como origem na biblioteca | 1 mil |
+| 16 | Exportar o histórico (CSV, Last.fm, ListenBrainz) | 800 |
+| 17 | Testes ponta a ponta das páginas novas e testes de propriedade | — |
