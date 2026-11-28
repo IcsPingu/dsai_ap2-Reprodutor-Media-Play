@@ -5,6 +5,7 @@ from core.audio_settings import (
     BAND_LABELS, PRESETS, load_audio_settings, preset_name, save_audio_settings,
     set_track_gain, track_gain,
 )
+from core.i18n import t
 from core.library import load_library
 
 
@@ -31,8 +32,11 @@ def render_audio_settings(track):
             normalize = st.checkbox("Normalizar volume entre faixas", value=settings["normalize"],
                                     help="Usa ReplayGain da tag ou mede o volume da faixa no navegador.")
             fade = st.slider("Transição suave entre faixas (s)", 0.0, 12.0, settings["fade_seconds"], 0.5)
+            visuals = {"off": t("Desligado"), "spectrum": t("Espectro"), "oscilloscope": t("Osciloscópio"), "both": t("Ambos")}
+            visualizer = st.selectbox(t("Visualizador"), list(visuals), index=list(visuals).index(settings["visualizer"]),
+                                      format_func=visuals.get, key="visualizer_mode")
             if st.form_submit_button("Aplicar ajustes de áudio"):
-                save_audio_settings({"eq": eq, "normalize": normalize, "fade_seconds": fade})
+                save_audio_settings({"eq": eq, "normalize": normalize, "fade_seconds": fade, "visualizer": visualizer})
                 st.toast("Ajustes de áudio aplicados.")
                 st.rerun()
         st.caption("A transição abaixa o volume no fim da faixa e sobe no início da próxima, sem sobrepor as duas.")

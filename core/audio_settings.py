@@ -22,7 +22,8 @@ PRESETS = {
     "Jazz": [3, 1, -1, 1, 3],
     "Clássica": [4, 2, 0, 2, 4],
 }
-DEFAULTS = {"eq": [0.0] * len(BANDS), "normalize": False, "fade_seconds": 0.0}
+VISUALIZERS = ("off", "spectrum", "oscilloscope", "both")
+DEFAULTS = {"eq": [0.0] * len(BANDS), "normalize": False, "fade_seconds": 0.0, "visualizer": "off"}
 LEGACY_SETTINGS = os.path.join("storage", "audio_settings.json")
 
 
@@ -47,8 +48,12 @@ def validate_settings(settings):
     normalize = settings.get("normalize", False)
     if not isinstance(normalize, bool):
         raise ValueError("Normalização deve ser Sim ou Não.")
+    visualizer = settings.get("visualizer", "off")
+    if visualizer not in VISUALIZERS:
+        raise ValueError("Visualizador inválido.")
     return {
         "eq": [validate_gain(value) for value in eq],
+        "visualizer": visualizer,
         "normalize": normalize,
         "fade_seconds": _number(settings.get("fade_seconds", 0), 0, MAX_FADE, "A transição deve ter de 0 a 12 segundos."),
     }
@@ -109,7 +114,7 @@ def _parse_gain(text):
 
 
 @lru_cache(maxsize=512)
-def _replaygain_cached(filepath, modified):
+def _replaygain_cached(filepath, modified, size):
     from core.audio_formats import read_audio
     try:
         audio = read_audio(filepath)
@@ -130,7 +135,8 @@ def _replaygain_cached(filepath, modified):
 def replaygain_db(filepath):
     """Track gain from ReplayGain tags, or None when the file has none."""
     try:
-        modified = os.stat(filepath).st_mtime_ns
+        info = os.stat(filepath)
     except OSError:
         return None
-    return _replaygain_cached(filepath, modified)
+    # Tamanho junto da data: regravar a tag no mesmo instante ainda invalida o cache.
+    return _replaygain_cached(filepath, info.st_mtime_ns, info.st_size)
