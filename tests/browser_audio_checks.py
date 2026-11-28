@@ -59,3 +59,62 @@ def check_equalizer(page, audio):
         for(let i=0;i<60 && !loudness.get(tracks[index].id);i++) await new Promise(r=>setTimeout(r,50));
     }''')
     assert audio.evaluate('() => loudness.get(tracks[index].id) > 0'), 'Loudness was not measured'
+
+
+def _wait(audio, condition, attempts=100):
+    return audio.evaluate(f'''async () => {{
+        for(let i=0;i<{attempts} && !({condition});i++) await new Promise(r=>setTimeout(r,50));
+        return Boolean({condition});
+    }}''')
+
+
+def check_visualizer(page, audio):
+    from browser_flow import choose_rule_option
+    choose_rule_option(page, 'visualizer_mode', 'Ambos')
+    page.get_by_role('button', name='Aplicar ajustes de áudio').click()
+    assert _wait(audio, "mediaVisualizer.mode()==='both'"), 'Visualizer was not enabled'
+    audio.evaluate('(a) => a.play()')
+    drawn = '''(() => {
+        const c=document.getElementById('live'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        for(let i=3;i<d.length;i+=4) if(d[i]) return true; return false; })()'''
+    assert _wait(audio, drawn), 'Spectrum canvas stayed empty'
+    box = audio.evaluate('''() => {const r=document.getElementById('waveform').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}''')
+    frame = page.frame_locator('iframe[src*="media_play_browser"]')
+    frame.locator('#waveform').click(position={'x': box['w'] * 0.5, 'y': box['h'] / 2})
+    position = audio.evaluate('(a) => a.currentTime / a.duration')
+    assert 0.4 < position < 0.6, position
+
+
+def check_player_controls(page, frame, audio):
+    audio.evaluate('(a) => {a.currentTime=1;}')
+    frame.get_by_role('button', name='Marcar A', exact=True).click()
+    audio.evaluate('(a) => {a.currentTime=2.5;}')
+    frame.get_by_role('button', name='Marcar B', exact=True).click()
+    assert audio.evaluate('() => playerControls.loop()[1] > playerControls.loop()[0]')
+    audio.evaluate('(a) => {a.currentTime=2.3; a.play();}')
+    page.wait_for_timeout(700)
+    assert audio.evaluate('(a) => a.currentTime >= 1 && a.currentTime < 2.6'), 'A-B loop did not jump back'
+    frame.get_by_role('button', name='Limpar loop', exact=True).click()
+    frame.get_by_label('Velocidade').select_option('1.5')
+    assert audio.evaluate('(a) => a.playbackRate === 1.5')
+    frame.locator('#status').click()
+    muted = audio.evaluate('(a) => a.muted')
+    frame.locator('body').press('m')
+    assert audio.evaluate('(a) => a.muted') != muted, 'Keyboard shortcut M did not toggle mute'
+    frame.locator('body').press('m')
+    frame.get_by_label('Velocidade').select_option('1')
+    frame.get_by_role('button', name='Marcar posição', exact=True).click()
+    assert _wait(audio, '(tracks[index].bookmarks||[]).length > 0'), 'Bookmark did not reach the server'
+
+
+def check_lyrics_sync(page, frame, audio):
+    page.get_by_text('✍️ Editar e sincronizar letra').click()
+    page.get_by_role('button', name='🎯 Sincronizar no player').click()
+    expect(frame.locator('#lyricsSync')).to_be_visible()
+    audio.evaluate('(a) => {a.currentTime=0.2; a.play();}')
+    for _ in range(3):
+        page.wait_for_timeout(150)
+        frame.get_by_role('button', name='Marcar linha (Enter)').click()
+    frame.get_by_role('button', name='Concluir', exact=True).click()
+    expect(frame.locator('#lyricsSync')).to_be_hidden()
+    assert _wait(audio, "tracks[index].lyrics && tracks[index].lyrics.lines[0].time < 0.5"), 'Synced lyrics were not saved'
