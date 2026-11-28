@@ -67,7 +67,7 @@ class TranslateTests(unittest.TestCase):
     def test_browser_language_and_missing_catalog(self):
         self.assertEqual(i18n.best_language("it-IT,it;q=0.9,en;q=0.8"), "it")
         self.assertEqual(i18n.best_language("en-GB"), "en")
-        self.assertEqual(i18n.best_language("sv-SE, xx"), "pt")
+        self.assertEqual(i18n.best_language("xh-ZA, xx"), "pt")
         self.assertEqual(i18n.best_language(None), "pt")
         self.assertEqual(i18n.catalog("pt"), {})
         with unittest.mock.patch.object(i18n, "LOCALES", ROOT / "nada"):
