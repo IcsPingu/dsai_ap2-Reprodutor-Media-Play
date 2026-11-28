@@ -150,7 +150,7 @@ function measureListening(){
 }
 function send(type, data={}){window.parent.postMessage({isStreamlitMessage:true,type,...data},'*');}
 function report(state,kind='transport',extra={}){
-  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,bpm_measure:pendingBpm,kind,...extra},dataType:'json'});
+  send('streamlit:setComponentValue',{value:{sequence:++sequence,command,queue_version:queueVersion,entry_id:tracks[index]?.entry_id,order:tracks.map(t=>t.entry_id),position:audio.currentTime||0,status:state,repeat:repeat.value,shuffled,history:pendingHistory,bpm_measure:pendingBpm,lyrics_sync_result:window.pendingSync||null,kind,...extra},dataType:'json'});
 }
 function currentState(){return audio.paused?'paused':'playing';}
 function updateRemaining(){
@@ -273,4 +273,5 @@ frameHeight();
 <script src="controls.js"></script>
 <script src="lyrics_sync.js"></script>
 <script src="bpm.js"></script>
+<script src="karaoke.js"></script>
 </html>

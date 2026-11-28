@@ -123,7 +123,7 @@ def check_lyrics_sync(page, frame, audio):
         frame.get_by_role('button', name='Marcar linha (Enter)').click()
     frame.get_by_role('button', name='Concluir', exact=True).click()
     expect(frame.locator('#lyricsSync')).to_be_hidden()
-    assert _wait(audio, "tracks[index].lyrics && tracks[index].lyrics.lines[0].time < 0.5"), 'Synced lyrics were not saved'
+    assert _wait(audio, "tracks[index].lyrics && tracks[index].lyrics.lines.length===3 && tracks[index].lyrics.lines[2].time < 20"), "Synced lyrics were not saved"
 
 
 def check_bpm(audio):
@@ -137,3 +137,12 @@ def check_bpm(audio):
         return tempoEstimate.estimate(samples, rate);
     }''')
     assert bpm and abs(bpm - 120) <= 2, bpm
+
+
+def check_karaoke(frame, audio):
+    frame.get_by_role('button', name='🎤 Karaokê').click()
+    expect(frame.locator('#karaoke')).to_be_visible()
+    audio.evaluate('(a) => {a.currentTime=1.6;}')
+    expect(frame.locator('#kCurrent')).not_to_be_empty()
+    frame.locator('#kClose').press('Escape')
+    expect(frame.locator('#karaoke')).to_be_hidden()

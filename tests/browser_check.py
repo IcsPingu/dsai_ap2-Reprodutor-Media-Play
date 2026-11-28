@@ -20,7 +20,7 @@ from core.library import import_uploaded_files
 from browser_queue_checks import check_queue_edits
 from browser_history_checks import check_history
 from browser_audio_checks import (
-    prepare_lyrics, check_lyrics, check_equalizer, check_visualizer, check_player_controls, check_lyrics_sync, check_bpm,
+    prepare_lyrics, check_lyrics, check_equalizer, check_visualizer, check_player_controls, check_lyrics_sync, check_bpm, check_karaoke,
 )
 
 
@@ -136,6 +136,7 @@ def run():
                 check_player_controls(page, frame, audio)
                 check_lyrics_sync(page, frame, audio)
                 check_bpm(audio)
+                check_karaoke(frame, audio)
                 Path('artifacts').mkdir(exist_ok=True)
                 page.screenshot(path='artifacts/browser-library.png', full_page=True)
                 assert page.get_by_test_id('stException').count() == 0
@@ -147,7 +148,7 @@ def run():
                 expect(second.get_by_role('button', name='Favoritar', exact=True)).to_have_count(0)
                 visitor.close()
                 browser.close()
-            print('PASS: browser decoded WAV/FLAC/MP3; play, pause, seek, next, stop, lyrics, equalizer, visualizer, A-B loop, speed, shortcuts, bookmarks, lyrics sync and anonymous isolation')
+            print('PASS: browser decoded WAV/FLAC/MP3; play, pause, seek, next, stop, lyrics, equalizer, visualizer, A-B loop, speed, shortcuts, bookmarks, lyrics sync, BPM, karaoke and anonymous isolation')
         finally:
             process.terminate()
             process.wait(timeout=15)

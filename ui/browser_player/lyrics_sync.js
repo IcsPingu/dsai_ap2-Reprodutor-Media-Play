@@ -18,7 +18,8 @@
   document.head.appendChild(style);
   const line=document.getElementById('syncLine');
   const progress=document.getElementById('syncProgress');
-  let job=null, stamps=[];
+  let job=null, stamps=[], done=null;
+  window.pendingSync=null;
 
   function show(){
     if(!job)return;
@@ -32,8 +33,11 @@
   function undo(){if(stamps.length){stamps.pop();show();}}
   function finish(kind){
     if(!job)return;
-    const payload=kind==='lyrics_sync'?{lyrics_sync:{track_id:job.track_id,stamps}}:{lyrics_sync:{track_id:job.track_id}};
-    report(currentState(),kind,payload);
+    // O resultado segue em todos os eventos até o servidor confirmar (job sai dos args):
+    // dois envios seguidos fariam o Streamlit descartar o primeiro.
+    window.pendingSync={token:job.token,track_id:job.track_id,stamps:kind==='lyrics_sync'?stamps:null,cancel:kind!=='lyrics_sync'};
+    done=job.token;
+    report(currentState(),kind,{lyrics_sync:window.pendingSync});
     job=null;stamps=[];panel.hidden=true;
   }
   document.getElementById('syncMark').onclick=mark;
@@ -51,8 +55,8 @@
   try{window.parent.document.addEventListener('keydown',onKey);}catch(error){}
   hooks.render.push(args=>{
     const request=args.lyrics_sync;
-    if(!request){if(job){job=null;stamps=[];panel.hidden=true;}return;}
-    if(job&&job.token===request.token)return;
+    if(!request){window.pendingSync=null;if(job){job=null;stamps=[];panel.hidden=true;}return;}
+    if(request.token===done||(job&&job.token===request.token))return;
     job=request;stamps=[];panel.hidden=false;show();
   });
   window.lyricsSyncActive=()=>Boolean(job);

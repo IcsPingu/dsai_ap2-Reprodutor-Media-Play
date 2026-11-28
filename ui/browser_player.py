@@ -78,10 +78,12 @@ def _handle_extra(event):
             mark = event["bookmark"]
             add_bookmark(str(mark.get("track_id", "")), mark.get("position"))
             st.session_state["player_notice"] = t("Marcador salvo.")
-        elif kind in ("lyrics_sync", "lyrics_sync_cancel"):
-            job = st.session_state.pop(SYNC_KEY, None)
-            stamps = (event.get("lyrics_sync") or {}).get("stamps")
-            if kind == "lyrics_sync" and job and isinstance(stamps, list):
+        result = event.get("lyrics_sync") if kind in ("lyrics_sync", "lyrics_sync_cancel") else event.get("lyrics_sync_result")
+        job = st.session_state.get(SYNC_KEY)
+        if isinstance(result, dict) and job and result.get("token") in (None, job["token"]):
+            st.session_state.pop(SYNC_KEY, None)
+            stamps = result.get("stamps")
+            if not result.get("cancel") and kind != "lyrics_sync_cancel" and isinstance(stamps, list):
                 lines = apply_stamps(job["lines"], stamps[:len(job["lines"])])
                 save_lyrics(job["track_id"], build_lrc(lines))
                 st.session_state["player_notice"] = t("Letra sincronizada salva.")
@@ -139,7 +141,7 @@ def render_browser_player(player):
             continue
         content = Path(path).read_bytes()
         queue.append({
-            "id": track["id"], "title": track.get("title", ""),
+            "id": track["id"], "title": track.get("title", ""), "artist": track.get("artist", ""),
             "entry_id": track["_queue_id"], "duration": track.get("duration", 0),
             "src": f"data:{_mime(track, path)};base64,{base64.b64encode(content).decode()}",
             "lyrics": track_lyrics(dict(track, filepath=path)),

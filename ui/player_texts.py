@@ -38,4 +38,6 @@ def player_labels():
         "Voltar linha": t("Voltar linha"), "Concluir": t("Concluir"), "Cancelar": t("Cancelar"),
         "Todas as linhas marcadas. Clique em Concluir.": t("Todas as linhas marcadas. Clique em Concluir."),
         "{done} de {total} linhas": t("{done} de {total} linhas"),
+        "🎤 Karaokê": t("🎤 Karaokê"), "Modo karaokê": t("Modo karaokê"), "Sair (Esc)": t("Sair (Esc)"),
+        "Sem letra para esta faixa.": t("Sem letra para esta faixa."),
     }
