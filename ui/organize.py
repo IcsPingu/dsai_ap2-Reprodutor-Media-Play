@@ -47,6 +47,8 @@ def _duplicates():
                     st.error(t(str(error)))
                     continue
                 _refresh()
+                from core.activity import log_activity
+                log_activity("merge", f"{result['removed']} faixa(s) mescladas")
                 st.session_state.duplicate_groups = library_cleanup.find_duplicates(st.session_state.library)
                 st.toast(t("{removed} faixa(s) mescladas, {files} arquivo(s) apagado(s).",
                            removed=result["removed"], files=result["deleted_files"]))
@@ -104,6 +106,8 @@ def _organizer():
     if st.button(t("Organizar arquivos"), key="organizer_apply", disabled=not moving):
         results = file_organizer.apply(pattern)
         _refresh()
+        from core.activity import log_activity
+        log_activity("organize", f"{len(results)} arquivo(s) processados")
         failed = [row for row in results if not row["ok"]]
         st.session_state.organizer_result = (len(results) - len(failed), failed)
         st.rerun()

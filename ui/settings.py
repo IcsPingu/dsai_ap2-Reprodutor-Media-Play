@@ -55,6 +55,8 @@ def _password():
             except ValueError as error:
                 st.error(t(str(error)))
             else:
+                from core.activity import log_activity
+                log_activity("password", "Senha alterada")
                 st.success(t("Senha alterada."))
 
 
@@ -95,6 +97,8 @@ def render_settings():
         _preferences()
     with security:
         _password()
+        from ui.activity import render_activity
+        render_activity()
         _delete()
     with data:
         _usage()

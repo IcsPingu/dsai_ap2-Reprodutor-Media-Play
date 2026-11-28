@@ -85,6 +85,9 @@ if "identity" not in st.session_state:
         try:
             identity = register(username, password) if action == "Criar conta" else authenticate(username, password)
             if identity:
+                from core.activity import log_activity
+                select_user(identity)
+                log_activity("login", t("Conta criada") if action == "Criar conta" else t("Entrada na conta"))
                 language = st.session_state.get("language")
                 st.session_state.clear()
                 st.session_state.identity = identity
@@ -619,6 +622,8 @@ elif menu == "📁 Importar Áudios":
                         st.error(t(str(error)))
                         st.stop()
                     st.session_state.library = updated_lib
+                    from core.activity import log_activity
+                    log_activity("import", f"{len(uploaded_files)} arquivo(s) de áudio")
                     st.success(t("Sucesso! {count} música(s) adicionada(s) à sua biblioteca.", count=len(uploaded_files)))
                     st.rerun()
 

@@ -65,5 +65,7 @@ def render_listening_history(player):
         confirm = st.checkbox(t("Confirmo a limpeza de todo o meu histórico"), key=f"history_clear_confirm_{state['generation']}")
         if st.button(t("Limpar histórico"), disabled=not confirm or not state["events"]):
             clear_history()
+            from core.activity import log_activity
+            log_activity("history", "Histórico limpo")
             st.toast(t("Histórico da conta limpo."))
             st.rerun()

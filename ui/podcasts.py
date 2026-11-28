@@ -29,6 +29,8 @@ def _subscribe_form():
         if st.form_submit_button(t("Assinar podcast")):
             with st.spinner(t("Buscando o feed...")):
                 if _run(lambda: podcasts.subscribe(url), t("Podcast assinado.")):
+                    from core.activity import log_activity
+                    log_activity("podcast", "Assinatura adicionada")
                     st.rerun()
 
 
