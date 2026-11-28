@@ -301,3 +301,61 @@ confirmação e remove os registros da conta, preservando biblioteca, playlists 
 O histórico também é temporário no Community Cloud. As estatísticas contam reproduções
 confirmadas; não afirmam audição humana nem estimam tempo ouvido pela duração das faixas.
 Especificação: [Histórico por usuário](SPEC/2026-11-19-listening-history.md).
+
+## Letras sincronizadas
+
+Na aba **Tocando Agora**, **📝 Letra desta música** aceita um `.lrc` ou `.txt` (até
+256 KB). O player destaca e rola a linha atual. Sem envio, o app usa um `.lrc` com o
+mesmo nome do áudio na mesma pasta ou a letra embutida (`SYLT`/`USLT` no ID3,
+`LYRICS` no FLAC). Especificação: [Letras LRC](SPEC/2026-11-28-letras-lrc.md).
+
+## Equalizador e volume
+
+**🎚️ Equalizador e volume** tem 5 bandas (60 Hz a 14 kHz, ±12 dB) com predefinições,
+normalização entre faixas (ReplayGain da tag ou medição no navegador) e transição suave
+de até 12 s. Cada faixa pode ter ganho próprio. A transição abaixa o volume no fim e
+sobe no início da próxima, sem sobrepor as faixas. Com os ajustes padrão o Web Audio não
+é usado. Especificação: [Equalizador](SPEC/2026-11-28-equalizador-normalizacao.md).
+
+## Descobrir e Retrospectiva
+
+**✨ Descobrir** lista as mais tocadas, as esquecidas (sem tocar há N dias), as nunca
+tocadas e as parecidas com uma faixa, com o motivo de cada sugestão (artista, álbum,
+gênero, duração, playlists em comum e sequências do histórico).
+**🎁 Retrospectiva** resume um mês ou ano: reproduções, minutos, tops, dia mais ativo,
+maior sequência, descoberta e gráficos por dia, dia da semana e hora.
+Especificações: [Recomendações](SPEC/2026-11-28-recomendacoes.md) e
+[Retrospectiva](SPEC/2026-11-28-retrospectiva.md).
+
+## Importar e exportar playlists
+
+Cada playlist (manual ou inteligente) baixa como **M3U**, **PLS** ou **JSON**. Em
+**📥 Importar playlist**, envie um desses arquivos e, se precisar, um mapeamento de
+caminhos (`C:\Musicas => /home/eu/Musicas`). As faixas são encontradas por URL,
+caminho, nome do arquivo ou título + artista; caminhos nunca são abertos. Nas contas web
+a exportação traz só o nome do arquivo.
+Especificação: [Playlists](SPEC/2026-11-28-playlists-importar-exportar.md).
+
+## Edição de tags
+
+**✏️ Editar** grava título, artista, álbum, artista do álbum, ano, gênero, número da
+faixa e capa no próprio arquivo (MP3, WAV e FLAC). O arquivo é relido para conferir e
+restaurado se algo falhar. **🏷️ Editar tags em lote** altera várias faixas de uma vez e
+**🔄 Reler tags do arquivo** traz de volta o que está gravado.
+Especificação: [Edição de tags](SPEC/2026-11-28-edicao-tags.md).
+
+## API REST
+
+```bash
+pip install -r requirements-api.txt
+uvicorn api.main:app --port 8000      # documentação em http://localhost:8000/docs
+curl -X POST localhost:8000/auth/token -H 'Content-Type: application/json' \
+     -d '{"username": "minha_conta", "password": "..."}'
+curl localhost:8000/tracks -H 'Authorization: Bearer <token>'
+```
+
+Usa as mesmas contas e dados do app (`MEDIA_PLAY_DATA`). Rotas para biblioteca
+(`/tracks`), playlists (`/playlists`, com exportar e importar), fila (`/queue`) e
+histórico (`/history`, `/recommendations`, `/retrospective`). Tokens valem 12 h e ficam
+em memória; cinco senhas erradas bloqueiam a conta por 60 s. A fila da API é separada da
+fila da sessão no navegador. Especificação: [API REST](SPEC/2026-11-28-api-rest.md).
