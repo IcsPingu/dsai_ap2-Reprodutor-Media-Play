@@ -32,6 +32,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_check.py
       - run: python tests/browser_flow.py
+      - run: python tests/browser_pages.py
   coverage:
     runs-on: ubuntu-latest
     env:

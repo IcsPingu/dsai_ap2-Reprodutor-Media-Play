@@ -5,7 +5,8 @@ Pedido: Testes ponta a ponta das páginas novas e testes de propriedade
 
 ## Escopo
 - `tests/browser_pages.py` (Playwright, roda no job browser do CI): percorre Descobrir,
-  Retrospectiva, Podcasts (feed servido localmente), Organizar, Configurações (troca de
+  Retrospectiva, Podcasts (assinatura e episódio pré-carregados na conta, porque a proteção
+  contra SSRF recusa servidores locais), Organizar, Configurações (troca de
   idioma), navegação por álbuns e busca avançada, sem exceções na página.
 - Testes de propriedade com Hypothesis (`hypothesis` em requirements-dev):
   - LRC: `parse_lrc(build_lrc(linhas))` preserva tempos e textos;
