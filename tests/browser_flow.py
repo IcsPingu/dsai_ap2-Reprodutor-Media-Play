@@ -174,7 +174,7 @@ def main():
                     page.get_by_role("button", name="✏️ Editar", exact=True).first.click()
                     page.get_by_role("textbox", name="Título", exact=True).fill("Edited marker")
                     page.get_by_role("button", name="Salvar Alterações", exact=True).click()
-                    expect(page.get_by_text("Edited marker", exact=True).first).to_be_visible()
+                    expect(page.get_by_text("Edited marker", exact=True).filter(visible=True).first).to_be_visible()
                     expect(page.get_by_test_id("stApp")).to_have_attribute(
                         "data-test-script-state", "notRunning"
                     )
