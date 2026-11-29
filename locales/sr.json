@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Текст сачуван: редова {count}.",
   "Letra sincronizada salva.": "Синхронизовани текст сачуван.",
   "Limite de 50 marcadores por faixa.": "Највише 50 ознака по нумери.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Достигнут је лимит планова налога. Уклоните стари план пре стварања новог.",
   "Limpar": "Očisti",
   "Limpar histórico": "Обриши историју",
   "Limpar loop": "Уклони петљу",

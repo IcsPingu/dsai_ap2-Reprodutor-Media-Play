@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Текст збережено: рядків {count}.",
   "Letra sincronizada salva.": "Синхронізований текст збережено.",
   "Limite de 50 marcadores por faixa.": "Не більше 50 закладок на трек.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Досягнуто ліміт планів облікового запису. Видаліть старий план перед створенням нового.",
   "Limpar": "Clear",
   "Limpar histórico": "Очистити історію",
   "Limpar loop": "Скинути петлю",

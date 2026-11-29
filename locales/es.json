@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Letra guardada: {count} líneas.",
   "Letra sincronizada salva.": "Letra sincronizada guardada.",
   "Limite de 50 marcadores por faixa.": "Límite de 50 marcadores por pista.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Se alcanzó el límite de planes de la cuenta. Elimina un plan antiguo antes de crear uno nuevo.",
   "Limpar": "Limpiar",
   "Limpar histórico": "Borrar historial",
   "Limpar loop": "Quitar bucle",

@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Sanoitukset tallennettu: {count} riviä.",
   "Letra sincronizada salva.": "Synkronoidut sanoitukset tallennettu.",
   "Limite de 50 marcadores por faixa.": "Enintään 50 kirjanmerkkiä kappaletta kohti.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Tilin suunnitteluraja on saavutettu. Poista vanha suunnitelma ennen uuden luomista.",
   "Limpar": "Tyhjennä",
   "Limpar histórico": "Tyhjennä historia",
   "Limpar loop": "Poista silmukka",

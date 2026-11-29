@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "歌詞を保存しました: {count} 行。",
   "Letra sincronizada salva.": "同期歌詞を保存しました。",
   "Limite de 50 marcadores por faixa.": "ブックマークは 1 曲につき最大 50 件です。",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "アカウントのプラン上限に達しました。新しいプランを作成する前に、古いプランを削除してください。",
   "Limpar": "クリア",
   "Limpar histórico": "履歴を消去",
   "Limpar loop": "ループを解除",

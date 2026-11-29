@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Zapisano tekst: {count} wierszy.",
   "Letra sincronizada salva.": "Zapisano zsynchronizowany tekst.",
   "Limite de 50 marcadores por faixa.": "Limit 50 zakładek na utwór.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Osiągnięto limit planów konta. Usuń stary plan przed utworzeniem nowego.",
   "Limpar": "Wyczyść",
   "Limpar histórico": "Wyczyść historię",
   "Limpar loop": "Wyczyść pętlę",

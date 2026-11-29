@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Text uložen: řádků {count}.",
   "Letra sincronizada salva.": "Synchronizovaný text uložen.",
   "Limite de 50 marcadores por faixa.": "Nejvýše 50 záložek na skladbu.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Byl dosažen limit plánů účtu. Odstraňte starší plán, než vytvoříte nový.",
   "Limpar": "Clear",
   "Limpar histórico": "Smazat historii",
   "Limpar loop": "Zrušit smyčku",

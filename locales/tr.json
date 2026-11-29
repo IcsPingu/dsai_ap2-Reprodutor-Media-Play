@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Şarkı sözü kaydedildi: {count} satır.",
   "Letra sincronizada salva.": "Senkronize şarkı sözü kaydedildi.",
   "Limite de 50 marcadores por faixa.": "Parça başına en fazla 50 yer imi.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Hesap plan sınırına ulaşıldı. Yeni oluşturmadan önce eski bir planı kaldırın.",
   "Limpar": "Temizle",
   "Limpar histórico": "Geçmişi temizle",
   "Limpar loop": "Döngüyü temizle",

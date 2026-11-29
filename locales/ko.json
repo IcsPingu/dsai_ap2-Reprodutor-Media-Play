@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "가사를 저장했습니다: {count}줄.",
   "Letra sincronizada salva.": "동기화된 가사를 저장했습니다.",
   "Limite de 50 marcadores por faixa.": "트랙당 북마크는 최대 50개입니다.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "계정 플랜 한도에 도달했습니다. 새 플랜을 만들기 전에 기존 플랜을 삭제하세요.",
   "Limpar": "지우기",
   "Limpar histórico": "기록 지우기",
   "Limpar loop": "반복 구간 해제",

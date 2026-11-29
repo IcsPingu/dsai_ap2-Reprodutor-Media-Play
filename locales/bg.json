@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Текстът е запазен: редове {count}.",
   "Letra sincronizada salva.": "Синхронизираният текст е запазен.",
   "Limite de 50 marcadores por faixa.": "Най-много 50 отметки на песен.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Достигнат е лимитът на плановете за акаунт. Премахнете стар план, преди да създадете нов.",
   "Limpar": "Изчисти",
   "Limpar histórico": "Изчистване на историята",
   "Limpar loop": "Изчистване на цикъла",

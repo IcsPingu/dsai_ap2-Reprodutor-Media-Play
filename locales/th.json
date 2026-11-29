@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "บันทึกเนื้อเพลง {count} บรรทัดแล้ว",
   "Letra sincronizada salva.": "บันทึกเนื้อเพลงที่ซิงก์แล้ว",
   "Limite de 50 marcadores por faixa.": "บุ๊กมาร์กได้สูงสุด 50 รายการต่อเพลง",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "ถึงขีดจำกัดแผนของบัญชีแล้ว ลบแผนเก่าก่อนสร้างแผนใหม่",
   "Limpar": "ล้าง",
   "Limpar histórico": "ล้างประวัติ",
   "Limpar loop": "นำการวนซ้ำออก",

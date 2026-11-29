@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Dalszöveg mentve: {count} sor.",
   "Letra sincronizada salva.": "Szinkronizált dalszöveg mentve.",
   "Limite de 50 marcadores por faixa.": "Számonként legfeljebb 50 könyvjelző.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Elérte a fiók tervkorlátját. Távolítson el egy régi tervet új létrehozása előtt.",
   "Limpar": "Töröl",
   "Limpar histórico": "Előzmények törlése",
   "Limpar loop": "Ismétlés törlése",

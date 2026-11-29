@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Sangtekst gemt: {count} linjer.",
   "Letra sincronizada salva.": "Synkroniseret sangtekst gemt.",
   "Limite de 50 marcadores por faixa.": "Højst 50 bogmærker pr. nummer.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Grænsen for planer på kontoen er nådt. Fjern en gammel plan, før du opretter en ny.",
   "Limpar": "Clear",
   "Limpar histórico": "Ryd historik",
   "Limpar loop": "Ryd loop",

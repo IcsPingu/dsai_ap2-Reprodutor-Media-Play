@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "S'ha desat la lletra amb {count} línia/es.",
   "Letra sincronizada salva.": "S'ha desat la lletra sincronitzada.",
   "Limite de 50 marcadores por faixa.": "Màxim de 50 marcadors per pista.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "S'ha arribat al límit de plans del compte. Elimina un pla antic abans de crear-ne un de nou.",
   "Limpar": "Neteja",
   "Limpar histórico": "Esborra l'historial",
   "Limpar loop": "Treu el bucle",

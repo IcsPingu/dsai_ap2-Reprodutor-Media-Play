@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Vārdi saglabāti: rindas {count}.",
   "Letra sincronizada salva.": "Sinhronizētie vārdi saglabāti.",
   "Limite de 50 marcadores por faixa.": "Ne vairāk kā 50 grāmatzīmes celiņam.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Sasniegts konta plānu limits. Pirms jauna plāna izveidošanas noņemiet veco plānu.",
   "Limpar": "Notīk",
   "Limpar histórico": "Notīrīt vēsturi",
   "Limpar loop": "Noņemt cilpu",

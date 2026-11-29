@@ -4,7 +4,7 @@ import unittest
 from contextlib import ExitStack
 from unittest.mock import patch
 
-from core import library, playlist, lyrics, audio_settings
+from core import library, playlist, lyrics, audio_settings, match_store, transfer_store
 from core.user_storage import select_user, reset_user
 
 
@@ -35,6 +35,12 @@ class StorageCase(unittest.TestCase):
         ))
         self.stack.enter_context(patch.object(
             playlist, "PLAYLISTS_JSON", os.path.join(self.root, "playlists.json")
+        ))
+        self.stack.enter_context(patch.object(
+            transfer_store, "LEGACY_TRANSFERS", os.path.join(self.root, "transfers")
+        ))
+        self.stack.enter_context(patch.object(
+            match_store, "DECISIONS_FILE", os.path.join(self.root, "matching.json")
         ))
 
     def add_links(self):

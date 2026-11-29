@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Текст сохранён: строк {count}.",
   "Letra sincronizada salva.": "Синхронизированный текст сохранён.",
   "Limite de 50 marcadores por faixa.": "Не более 50 закладок на трек.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Достигнут лимит планов аккаунта. Удалите старый план перед созданием нового.",
   "Limpar": "Очистить",
   "Limpar histórico": "Очистить историю",
   "Limpar loop": "Сбросить петлю",

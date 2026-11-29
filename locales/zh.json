@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "歌词已保存：{count} 行。",
   "Letra sincronizada salva.": "同步歌词已保存。",
   "Limite de 50 marcadores por faixa.": "每首曲目最多 50 个书签。",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "已达到账户计划上限。请先移除旧计划再创建新计划。",
   "Limpar": "清除",
   "Limpar histórico": "清除历史",
   "Limpar loop": "清除循环",

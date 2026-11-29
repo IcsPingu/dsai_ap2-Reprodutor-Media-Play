@@ -9,10 +9,10 @@
 
 ## 2. Prévia e exportação de transferências (playlist-transfer)
 
-- [ ] 2.1 Criar o modelo e a geração de planos em `core/transfer_plan.py` restrita à origem/plataforma de destino escolhida, sem criar playlist durante a prévia; verificar com testes de restrição de destino e ausência de efeitos.
-- [ ] 2.2 Criar o armazenamento de planos e decisões em `core/transfer_store.py` com limites (50 planos, 5.000 entradas) e idempotência por recibo; verificar com testes de limites e reexecução.
-- [ ] 2.3 Implementar aplicação segura e idempotente em `core/transfer_plan.py`/`core/playlist.py`, com novo campo aditivo `transfer_plan_id`, sem sobrescrever playlists existentes; verificar com testes de duplo clique e destino removido.
-- [ ] 2.4 Exportar relatórios JSON/CSV e formatos de playlist existentes com posições, estados e motivos seguros para CSV; verificar com testes de escape e formatos.
+- [x] 2.1 Criar o modelo e a geração de planos em `core/transfer_plan.py` restrita à origem/plataforma de destino escolhida, sem criar playlist durante a prévia; verificar com testes de restrição de destino e ausência de efeitos.
+- [x] 2.2 Criar o armazenamento de planos e decisões em `core/transfer_store.py` com limites (50 planos, 5.000 entradas) e idempotência por recibo; verificar com testes de limites e reexecução.
+- [x] 2.3 Implementar aplicação segura e idempotente em `core/transfer_plan.py`/`core/playlist.py`, com novo campo aditivo `transfer_plan_id`, sem sobrescrever playlists existentes; verificar com testes de duplo clique e destino removido.
+- [x] 2.4 Exportar relatórios JSON/CSV e formatos de playlist existentes com posições, estados e motivos seguros para CSV; verificar com testes de escape e formatos.
 - [ ] 2.5 Expor na aba Playlists a UI de prévia, revisão por posição, aplicação e exportação; verificar com AppTest.
 - [ ] 2.6 Atualizar idiomas, help, prompts, `SPEC/` e registrar o incremento 2; verificar com testes de i18n e `openspec validate cross-platform-music-toolkit --strict`.
 

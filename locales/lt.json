@@ -312,6 +312,7 @@
   "Letra salva: {count} linhas.": "Žodžiai išsaugoti: eilučių {count}.",
   "Letra sincronizada salva.": "Sinchronizuoti žodžiai išsaugoti.",
   "Limite de 50 marcadores por faixa.": "Ne daugiau kaip 50 žymų takeliui.",
+  "Limite de planos por conta atingido. Remova um plano antigo antes de criar outro.": "Pasiektas paskyros planų limitas. Pašalinkite seną planą prieš kuriant naują.",
   "Limpar": "Išvalyti",
   "Limpar histórico": "Išvalyti istoriją",
   "Limpar loop": "Pašalinti kilpą",

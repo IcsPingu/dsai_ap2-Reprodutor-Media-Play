@@ -39,17 +39,19 @@ def save_playlists(playlists: List[Dict[str, Any]]):
 
 
 @serialized
-def create_playlist(name: str) -> Dict[str, Any]:
-    """Cria uma nova playlist personalizada."""
+def create_playlist(name: str, track_ids: Optional[List[str]] = None, transfer_plan_id: Optional[str] = None) -> Dict[str, Any]:
+    """Cria uma nova playlist personalizada em uma única gravação."""
     playlists = load_playlists()
     playlist_id = str(uuid.uuid4())[:8]
 
     new_playlist = {
         "id": playlist_id,
         "name": name.strip() if name.strip() else "Nova Playlist",
-        "track_ids": [],
+        "track_ids": list(track_ids or []),
         "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+    if transfer_plan_id:
+        new_playlist["transfer_plan_id"] = str(transfer_plan_id)
 
     playlists.append(new_playlist)
     save_playlists(playlists)
@@ -142,6 +144,18 @@ def get_playlist_by_id(playlist_id: str) -> Optional[Dict[str, Any]]:
     playlists = load_playlists()
     for p in playlists:
         if p["id"] == playlist_id:
+            return p
+    return None
+
+
+@serialized
+def get_playlist_by_transfer_plan(plan_id: str) -> Optional[Dict[str, Any]]:
+    """Playlist criada a partir de um plano de transferência (recuperação pós-queda)."""
+    plan_id = str(plan_id or "")
+    if not plan_id:
+        return None
+    for p in load_playlists():
+        if p.get("transfer_plan_id") == plan_id:
             return p
     return None
 
