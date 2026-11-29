@@ -352,11 +352,31 @@ perto do fim ou manualmente. Especificação: [Podcasts](SPEC/2026-11-28-podcast
 
 ## Idiomas
 
-A interface está em 13 idiomas: português, inglês, espanhol, francês, italiano, alemão,
-holandês, polonês, russo, turco, japonês, chinês simplificado e coreano. O seletor fica na
-barra lateral; o padrão segue o navegador e pode ser salvo nas Configurações. Os catálogos
-estão em `locales/`; `python scripts/i18n_extract.py --missing` mostra o que falta
-traduzir. Especificação: [Idiomas](SPEC/2026-11-28-idiomas.md).
+A interface está em 43 idiomas: português, inglês, espanhol, francês, italiano, alemão,
+holandês, polonês, russo, turco, japonês, chinês simplificado, coreano, ucraniano, tcheco,
+sueco, dinamarquês, norueguês, finlandês, grego, húngaro, romeno, búlgaro, croata, sérvio,
+esloveno, eslovaco, lituano, letão, estoniano, catalão, indonésio, malaio, vietnamita,
+tailandês, filipino, suaíli, hindi, bengali, árabe, hebraico, persa e urdu. Em árabe,
+hebraico, persa e urdu a página passa a ser lida da direita para a esquerda. O seletor fica
+na barra lateral; o padrão segue o navegador e pode ser salvo nas Configurações. Os
+catálogos estão em `locales/`; `python scripts/i18n_extract.py --missing` mostra o que falta
+traduzir. Especificações: [Idiomas](SPEC/2026-11-28-idiomas.md) e
+[Idiomas adicionais](SPEC/2026-11-28-idiomas-adicionais.md).
+
+## Temas, avaliações, karaokê e importação
+
+Em **⚙️ Configurações** escolha o tema (clássico, escuro, claro, alto contraste ou sépia), o
+tamanho do texto e a redução de animações. Cada faixa recebe de 0 a 5 estrelas, usadas em
+filtros, ordenação, busca (`nota:4`) e playlists inteligentes. A fila ganhou embaralhamento
+inteligente (evita o mesmo artista em sequência) e ordenação por BPM, medido no navegador.
+O modo karaokê mostra a letra sincronizada em tela cheia (Esc sai). A aba
+**🗂️ iTunes / Rhythmbox** traz notas, favoritas, contagens e playlists de outro player para
+faixas já importadas. Há ainda a central **❓ Ajuda**, o registro de atividades da conta e
+mapas de calor na Retrospectiva. Especificações:
+[Temas](SPEC/2026-11-28-temas-acessibilidade.md), [Avaliações](SPEC/2026-11-28-avaliacoes.md),
+[BPM](SPEC/2026-11-28-embaralhamento-bpm.md), [Karaokê](SPEC/2026-11-28-karaoke.md),
+[Importar](SPEC/2026-11-28-importar-bibliotecas.md), [Ajuda](SPEC/2026-11-28-ajuda.md),
+[Atividades](SPEC/2026-11-28-atividades.md) e [Mapa de calor](SPEC/2026-11-28-mapa-calor.md).
 
 ## Player: visualizador, controles e letras
 
