@@ -690,4 +690,34 @@ Implementados os 17 itens, cada um com spec em SPEC/2026-11-28-*.md antes do có
 A API ficou só como documentação do núcleo. As linhas de coautoria foram removidas dos
 commits (histórico reescrito com push --force, por decisão do David).
 Validação: 264 testes Python, cobertura do diff 92%, duplicação 0,4%, gitleaks sem achados.
-Diff contra o AP1: 21.349 linhas de código adicionadas (cloc), abaixo da meta de 50 mil.
+Diff contra o AP1: 21.349 linhas de código adicionadas (cloc), abaixo da meta de 50 mil. 
+
+---
+
+# AP2 — 2026-11-29 — Correspondência entre plataformas (primeiro incremento do hub)
+
+## Pedido de David Tavares
+
+Continuar o desenvolvimento do hub musical unificado: comparar músicas locais com links
+da conta, com revisão explícita.
+
+## Resposta do agente
+
+Implementado o primeiro incremento do change `cross-platform-music-toolkit`
+(tasks 1.1 a 1.4 concluídos, commit único de funcionalidade):
+- Comparador puro `core/track_matching.py`: normalização Unicode/acentos/caixa/pontuação,
+  pontuação ponderada (título 55, artista 30, álbum 5, duração 10; ausência = zero),
+  `SequenceMatcher(autojunk=False)`, versão (live/remix/acústico/remaster) e
+  identificadores (ISRC/MúsicaBrainz) opcionais.
+- Estados forte/revisão/ambígua/ausente; forte exige pontuação >= 92, margem >= 10,
+  identidade comprovada e duração conhecida; conflitos bloqueiam seleção automática.
+- Decisões por conta em `core/match_store.py`, com fingerprint invalidando decisões
+  desatualizadas; limites de 5 candidatos por comparação.
+- Painel `ui/track_matching.py` na Biblioteca com candidatos, confiança, conflito,
+  decisão confirmar/rejeitar/limpar.
+- SPEC/2026-11-29-correspondencia-musicas.md, chaves de i18n nos 35 catálogos e
+  prompts registrados.
+
+Validação: 12 testes novos (comparador, store, isolamento e UI AppTest), i18n completo,
+OpenSpec change válido. Série completa pendente de rodada final antes do commit.
+

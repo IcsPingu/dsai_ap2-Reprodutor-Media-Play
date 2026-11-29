@@ -360,6 +360,9 @@ elif menu == "📚 Biblioteca de Mídias":
     if advanced is not None:
         filtered_lib = advanced(filtered_lib)
 
+    from ui.track_matching import render_track_matching
+    render_track_matching(library)
+
     if not filtered_lib:
         st.warning(t("Nenhuma música encontrada na biblioteca."))
     else:
