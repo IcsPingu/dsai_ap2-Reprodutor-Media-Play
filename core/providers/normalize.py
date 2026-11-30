@@ -123,8 +123,8 @@ def remote_id(value):
     return value
 
 
-def media_url(value, *, resolver=socket.getaddrinfo):
-    """Optional media URL. Validate DNS now; transports must revalidate at use."""
+def public_url(value):
+    """Pure HTTPS/public-hostname shape check; never resolves DNS."""
     if not isinstance(value, str) or len(value) > 4096:
         return None
     if any(char.isspace() or unicodedata.category(char).startswith("C") for char in value) or "\\" in value:
@@ -143,9 +143,21 @@ def media_url(value, *, resolver=socket.getaddrinfo):
             return None
         if any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label) for label in host.split(".")):
             return None
+        return urlunsplit(("https", host, parts.path or "/", parts.query, ""))
+    except (ValueError, UnicodeError):
+        return None
+
+
+def media_url(value, *, resolver=socket.getaddrinfo):
+    """Optional media URL. Validate DNS now; transports must revalidate at use."""
+    normalized = public_url(value)
+    if normalized is None:
+        return None
+    host = urlsplit(normalized).hostname
+    try:
         answers = resolver(host, 443, type=socket.SOCK_STREAM)
         if not answers or any(not ipaddress.ip_address(answer[4][0]).is_global for answer in answers):
             return None
-        return urlunsplit(("https", host, parts.path or "/", parts.query, ""))
+        return normalized
     except (ValueError, UnicodeError, OSError):
         return None

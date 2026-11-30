@@ -85,26 +85,34 @@ ProviderDescriptor(
 )
 ```
 
-Status iniciais:
+`support` descreve o nível máximo que a plataforma permite; `capabilities`
+descreve somente o que um adaptador realmente implementa. Nesta mudança nenhum
+adaptador é conectado, então todos os descritores começam com
+`capabilities=()` e `enabled == False`. As capacidades máximas planejadas
+ficam registradas no roadmap, não no descritor, para que a UI nunca anuncie
+leitura, biblioteca ou reprodução antes de existir código verificado.
 
-| Provedor | Suporte | Acesso | Capacidades |
+| Provedor | Suporte máximo | Acesso | Capacidades habilitadas |
 |---|---|---|---|
-| Spotify | `USER_LIBRARY` | `APP_REGISTRATION` | catálogo, faixa, álbum, artista, playlist, biblioteca, deep link |
-| YouTube | `USER_LIBRARY` | `APP_REGISTRATION` | catálogo, vídeo, playlist, biblioteca, deep link |
-| YouTube Music | `LINK_ONLY` | `NO_PUBLIC_API` | deep link |
-| Apple Music | `USER_LIBRARY` | `APP_REGISTRATION` | catálogo, faixa, álbum, artista, playlist, biblioteca, deep link |
-| Deezer | `USER_LIBRARY` | `APP_REGISTRATION` | catálogo, faixa, álbum, artista, playlist, biblioteca, prévia, deep link |
-| SoundCloud | `CATALOG` | `APP_REGISTRATION` | catálogo, faixa, playlist, widget, deep link |
-| Tidal | `LINK_ONLY` | `PARTNER_APPROVAL` | deep link |
-| Amazon Music | `LINK_ONLY` | `NO_PUBLIC_API` | deep link |
+| Spotify | `USER_LIBRARY` | `APP_REGISTRATION` | nenhuma |
+| YouTube | `USER_LIBRARY` | `APP_REGISTRATION` | nenhuma |
+| YouTube Music | `LINK_ONLY` | `NO_PUBLIC_API` | nenhuma |
+| Apple Music | `USER_LIBRARY` | `APP_REGISTRATION` | nenhuma |
+| Deezer | `USER_LIBRARY` | `APP_REGISTRATION` | nenhuma |
+| SoundCloud | `CATALOG` | `APP_REGISTRATION` | nenhuma |
+| Tidal | `LINK_ONLY` | `PARTNER_APPROVAL` | nenhuma |
+| Amazon Music | `LINK_ONLY` | `NO_PUBLIC_API` | nenhuma |
 
-O registry valida invariantes: `LINK_ONLY` só pode ter `DEEP_LINK`; `CATALOG`
-exige `CATALOG_SEARCH`; `USER_LIBRARY` exige `USER_LIBRARY_READ`; hosts são
-domínios DNS minúsculos, sem esquema, porta ou caminho; ids são únicos.
+O registry valida invariantes: `LINK_ONLY` só pode declarar `DEEP_LINK`;
+`NO_PUBLIC_API` e `PARTNER_APPROVAL` exigem `LINK_ONLY`; somente `USER_LIBRARY`
+pode declarar `USER_LIBRARY_READ`; hosts são domínios DNS minúsculos, sem
+esquema, porta ou caminho; ids são únicos. Capacidades vazias são válidas
+enquanto o adaptador correspondente não existe.
 
-Tidal e SoundCloud podem ganhar capacidades quando houver aprovação, mas o
-descritor padrão não as anuncia. Isso evita que a UI ofereça uma conexão que
-falhará por falta de contrato comercial.
+Um change de adaptador habilita capacidades apenas depois de implementar e
+validar o método; Tidal e SoundCloud continuam sem capacidades até aprovação
+comercial explícita. Isso evita que a UI ofereça uma conexão que falhará por
+falta de contrato ou de código.
 
 ### 3. Transporte estrito e determinístico
 
