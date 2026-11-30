@@ -21,6 +21,14 @@ use **⚙️ Settings → Preferences → Account language**.
 The app reads title, artist, album, year, genre, duration and cover from the tags. Files whose
 extension does not match their content are rejected.
 
+## Import in the background
+In the same tab, select **Process in the background (task)** before importing.
+The **📋 Tasks** panel shows state, progress, failures and ignored items. You can browse
+other pages and come back; only one task runs per account at a time. The panel can cancel
+between files, retry failed items and remove the report of a finished task. Temporary
+files are deleted with the task, but media already imported stays in the library. After a
+server restart, jobs that were running are marked interrupted and require an explicit retry.
+
 ## Play
 - In the **📚 Media Library**, click **▶ Play** on a track or **▶ Play the library's local
   audio** to play everything.

@@ -748,3 +748,32 @@ outras features e maximizar linhas de código funcional até 100 mil, sem códig
 
 Validação: 19 testes de transferência e 9 de i18n passando; OpenSpec estrito OK.
 
+---
+
+# AP2 — 2026-11-30 — Tarefas por conta e planejamento Navidrome
+
+## Pedido de David Tavares
+
+Continuar os incrementos do hub musical na ordem aprovada, manter o fluxo OpenSpec,
+preparar a integração Navidrome/Subsonic e registrar a sessão.
+
+## Resposta do agente
+
+- Change `navidrome-subsonic-integration` planejado com proposal, três deltas de spec,
+  design e tasks; validação estrita OK e commit `88de70e` enviado ao remoto.
+  Decisões registradas: Fernet com `MEDIA_PLAY_CREDENTIAL_KEY`, HTTPS público,
+  cliente Subsonic com DNS/IP validado, nenhuma escrita remota e stream por token opaco.
+- Incremento 3 de `cross-platform-music-toolkit` implementado: modelo de tarefas em
+  `core/jobs.py`, handlers fixos em `core/job_handlers.py` e painel em `ui/jobs.py`.
+- Upload em segundo plano é opcional e preserva o caminho síncrono; o painel mostra
+  progresso, falhas e ignorados, permite cancelar entre itens, retomar falhos e
+  remover tarefas encerradas. Retomada usa recibos por item e não reaplica efeitos
+  confirmados. Execuções sem trabalhador vivo viram interrompidas, com aviso de
+  entradas ausentes.
+- Tarefas, staging e relatórios ficam no namespace da conta; identificadores e nomes
+  são validados e mensagens não expõem caminhos internos nem credenciais.
+- 12 testes de modelo e 2 AppTests; 31 chaves novas em 42 catálogos; help PT/EN e
+  `SPEC/2026-11-30-tarefas-por-conta.md` atualizados.
+
+Validação: suíte de tarefas, i18n e OpenSpec estrito executadas antes do commit.
+

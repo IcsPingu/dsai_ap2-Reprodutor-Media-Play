@@ -18,11 +18,11 @@
 
 ## 3. Tarefas por conta (account-jobs)
 
-- [ ] 3.1 Criar o modelo de tarefas em `core/jobs.py` com estados, recibos, staging e relatórios por item; verificar com testes de estado e serialização.
-- [ ] 3.2 Implementar o executor cooperativo com cancelamento entre itens, sem lock durante espera de rede; verificar com testes de cancelamento e retry sem duplicação.
-- [ ] 3.3 Implementar retomada após reinício com marcação de interrompida e verificação de entradas; verificar com testes de interrupção.
-- [ ] 3.4 Expor no painel de tarefas a UI com progresso, falhas, cancelamento e limpeza; verificar com AppTest.
-- [ ] 3.5 Atualizar idiomas, help, prompts, `SPEC/` e registrar o incremento 3; verificar com testes de i18n e `openspec validate cross-platform-music-toolkit --strict`.
+- [x] 3.1 Criar o modelo de tarefas em `core/jobs.py` com estados, recibos, staging e relatórios por item; verificar com testes de estado e serialização.
+- [x] 3.2 Implementar o executor cooperativo com cancelamento entre itens, sem lock durante espera de rede; verificar com testes de cancelamento e retry sem duplicação.
+- [x] 3.3 Implementar retomada após reinício com marcação de interrompida e verificação de entradas; verificar com testes de interrupção.
+- [x] 3.4 Expor no painel de tarefas a UI com progresso, falhas, cancelamento e limpeza; verificar com AppTest.
+- [x] 3.5 Atualizar idiomas, help, prompts, `SPEC/` e registrar o incremento 3; verificar com testes de i18n e `openspec validate cross-platform-music-toolkit --strict`.
 
 ## 4. Enriquecimento com MusicBrainz (metadata-enrichment)
 

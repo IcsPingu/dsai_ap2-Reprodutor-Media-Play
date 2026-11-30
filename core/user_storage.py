@@ -77,6 +77,11 @@ def select_user(name):
     return _user.set(account_name(name) if name is not None else None)
 
 
+def current_user():
+    """Identity of the current context, or None when not authenticated."""
+    return _user.get()
+
+
 def reset_user(token):
     _user.reset(token)
 

@@ -578,17 +578,22 @@ elif menu == "📁 Importar Áudios":
     st.markdown("<div class='wmp-card'>", unsafe_allow_html=True)
     st.subheader(t("📁 Importar Músicas e Links"))
 
-    tab_upload, tab_folder, tab_link, tab_radio, tab_library = st.tabs([
+    tab_upload, tab_folder, tab_link, tab_radio, tab_library, tab_jobs = st.tabs([
         t("🎵 Selecionar Arquivos de áudio (Explorador)"),
         t("📂 Escanear Pasta Inteira"),
         t("🔗 Link de Plataforma"),
         t("📻 Rádio online"),
         t("🗂️ iTunes / Rhythmbox"),
+        t("📋 Tarefas"),
     ])
 
     with tab_library:
         from ui.library_import import render_library_import
         render_library_import()
+
+    with tab_jobs:
+        from ui.jobs import render_jobs_panel
+        render_jobs_panel()
 
     with tab_radio:
         from ui.radio import render_radio_import
@@ -624,18 +629,36 @@ elif menu == "📁 Importar Áudios":
         )
 
         if uploaded_files:
+            background = st.checkbox(t("Processar em segundo plano (tarefa)"), key="jobs_background")
             if st.button(t("📥 Processar e Importar {count} Arquivo(s)", count=len(uploaded_files)), use_container_width=True):
-                with st.spinner(t("Importando músicas e extraindo metadados/capas...")):
+                if background:
+                    from core.jobs import JobError, create_job, stage_files, submit_job
                     try:
-                        updated_lib = import_uploaded_files(uploaded_files)
-                    except ValueError as error:
-                        st.error(t(str(error)))
-                        st.stop()
-                    st.session_state.library = updated_lib
-                    from core.activity import log_activity
-                    log_activity("import", f"{len(uploaded_files)} arquivo(s) de áudio")
-                    st.success(t("Sucesso! {count} música(s) adicionada(s) à sua biblioteca.", count=len(uploaded_files)))
-                    st.rerun()
+                        job = create_job(
+                            "import_audio",
+                            t("Importar {count} arquivo(s)", count=len(uploaded_files)),
+                            [{"label": getattr(item, "name", f"arquivo-{index}")}
+                             for index, item in enumerate(uploaded_files, 1)],
+                        )
+                        stage_files(job["id"], uploaded_files)
+                        submit_job(job["id"])
+                    except (JobError, ValueError) as error:
+                        st.error(str(error))
+                    else:
+                        st.success(t("Tarefa criada: {title}. Acompanhe na aba Tarefas.", title=job["title"]))
+                        st.rerun()
+                else:
+                    with st.spinner(t("Importando músicas e extraindo metadados/capas...")):
+                        try:
+                            updated_lib = import_uploaded_files(uploaded_files)
+                        except ValueError as error:
+                            st.error(t(str(error)))
+                            st.stop()
+                        st.session_state.library = updated_lib
+                        from core.activity import log_activity
+                        log_activity("import", f"{len(uploaded_files)} arquivo(s) de áudio")
+                        st.success(t("Sucesso! {count} música(s) adicionada(s) à sua biblioteca.", count=len(uploaded_files)))
+                        st.rerun()
 
     with tab_folder:
         st.info(t("Na conta web, importe pelo upload. A varredura de pastas do servidor está desabilitada."))

@@ -21,6 +21,15 @@ Sem escolha, o app usa o idioma do navegador. Para guardar o idioma na conta, us
 O app lê título, artista, álbum, ano, gênero, duração e capa das tags. Arquivos com
 extensão que não combina com o conteúdo são recusados.
 
+## Importar em segundo plano
+Na mesma guia, marque **Processar em segundo plano (tarefa)** antes de importar.
+O painel **📋 Tarefas** mostra estado, progresso, falhas e itens ignorados. Você pode
+navegar para outras páginas e voltar; apenas uma tarefa é executada por conta por vez.
+O painel permite cancelar entre arquivos, retomar itens falhos e remover o relatório de
+uma tarefa encerrada. Arquivos temporários são apagados com a tarefa, mas a mídia já
+importada permanece na biblioteca. Após reiniciar o servidor, tarefas que estavam
+executando aparecem como interrompidas e exigem retomada explícita.
+
 ## Tocar
 - Na **📚 Biblioteca de Mídias**, clique em **▶ Play** numa faixa ou em
   **▶ Reproduzir Áudios Locais da Biblioteca** para tocar tudo.
