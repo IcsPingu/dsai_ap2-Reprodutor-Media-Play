@@ -3,12 +3,12 @@
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 
-from api import auth, routes_history, routes_library, routes_playlists, routes_queue
+from api import auth, routes_history, routes_library, routes_navidrome, routes_playlists, routes_queue
 
 app = FastAPI(
     title="Media Play API",
     version="1.0.0",
-    description="Biblioteca, playlists, fila e histórico das contas do Media Play.",
+    description="Biblioteca, playlists, fila, histórico e reprodução Navidrome das contas do Media Play.",
 )
 
 
@@ -33,5 +33,6 @@ def health():
     return {"status": "ok"}
 
 
-for router in (routes_library.router, routes_playlists.router, routes_queue.router, routes_history.router):
+for router in (routes_library.router, routes_playlists.router, routes_queue.router,
+               routes_history.router, routes_navidrome.router):
     app.include_router(router)

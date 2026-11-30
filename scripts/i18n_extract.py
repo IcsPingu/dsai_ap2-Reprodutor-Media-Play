@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ("app.py", "ui", "core")
+SOURCES = ("app.py", "ui", "core", "api")
 ERRORS = {"ValueError", "FeedError", "BackupError", "SearchSyntaxError", "TagWriteError", "DuplicateTrackError"}
 
 

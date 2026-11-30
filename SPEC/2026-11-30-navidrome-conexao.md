@@ -85,3 +85,27 @@ Data: 2026-11-30
   forjado, malformado, expirado, de outra conta e de outra conexão, IDs inválidos,
   chave ausente e filtragem de cabeçalhos/tipo/tamanho de áudio.
 - 4 chaves novas semeadas nos 41 catálogos; suíte completa com 399 testes OK.
+
+## Gateway de reprodução
+
+Data: 2026-11-30
+
+## Escopo
+- `api/routes_navidrome.py` expõe `POST /navidrome/playback-token` e
+  `GET /navidrome/stream/{token}`, ambos com Bearer da conta. O token opaco é
+  verificado antes de carregar a conexão, impedindo que outra conta descubra se
+  existe vínculo remoto.
+- A faixa local precisa ser Navidrome e pertencer à conta/fingerprint da conexão.
+  O ID remoto é resolvido no servidor e o cliente Subsonic revalida HTTPS, host
+  público, redirects e limites antes de cada requisição.
+- `Range` é aceito apenas no formato `bytes=...`, com no máximo 64 caracteres.
+  Cabeçalhos permitidos são filtrados novamente; `set-cookie` e detalhes de URL
+  nunca chegam ao navegador. Respostas são limitadas a 30 MB.
+- `scripts/i18n_extract.py` passou a varrer também `api/`.
+
+## Aceite
+- Testes FastAPI cobrem seek com `Range`, cabeçalhos filtrados, ID remoto correto,
+  conta diversa, faixa desconhecida, token forjado, intervalo inválido, falha de
+  streaming e conexão ausente, sempre com cliente falso determinístico.
+- 2 chaves novas semeadas nos 41 catálogos; help PT/EN atualizado; extração com
+  0 faltas e suíte focada com 28 testes OK.

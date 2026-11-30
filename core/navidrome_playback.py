@@ -42,6 +42,14 @@ def _key():
     return hashlib.sha256(config.credential_material().encode("utf-8")).digest()
 
 
+def _account_scope(identity):
+    account = str(identity or "").strip()
+    if not account:
+        raise TokenError(MSG_OTHER_ACCOUNT)
+    digest = hmac.new(_key(), f"account|{account}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return digest[:24]
+
+
 def _scope(identity, connection):
     account = str(identity or "").strip()
     fingerprint = str(getattr(connection, "key_fingerprint", "") or "").strip()
@@ -67,6 +75,7 @@ def issue(identity, track_id, connection, *, now=None):
     scope = _scope(identity, connection)
     issued = int(time.time() if now is None else now)
     payload = {
+        "acc": _account_scope(identity),
         "exp": issued + TOKEN_SECONDS,
         "jti": secrets.token_hex(16),
         "scp": scope,
@@ -77,8 +86,7 @@ def issue(identity, track_id, connection, *, now=None):
     return f"{body}.{signature}"
 
 
-def verify(token, identity, connection, *, now=None):
-    """Return the local track id only for an intact, fresh and correctly scoped token."""
+def _payload(token, identity, now):
     if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_CHARS or token.count(".") != 1:
         raise TokenError(MSG_INVALID_TOKEN)
     body, signature = token.split(".")
@@ -98,12 +106,32 @@ def verify(token, identity, connection, *, now=None):
         raise TokenError(MSG_INVALID_TOKEN)
     if expiry < int(time.time() if now is None else now):
         raise TokenError(MSG_EXPIRED_TOKEN)
-    if not isinstance(payload.get("scp"), str) or not hmac.compare_digest(payload["scp"], _scope(identity, connection)):
+    account_scope = payload.get("acc")
+    if not isinstance(account_scope, str) or not hmac.compare_digest(account_scope, _account_scope(identity)):
         raise TokenError(MSG_OTHER_ACCOUNT)
+    return payload
+
+
+def verify_identity(token, identity, *, now=None):
+    """Check signature, expiry and account before the account's connection is loaded."""
+    payload = _payload(token, identity, now)
+    return _track_id(payload)
+
+
+def _track_id(payload):
     track_id = payload.get("tid")
     if not isinstance(track_id, str) or len(track_id) > MAX_TRACK_ID or not TRACK_ID.match(track_id):
         raise TokenError(MSG_INVALID_TOKEN)
     return track_id
+
+
+def verify(token, identity, connection, *, now=None):
+    """Return the local track id only for an intact, fresh and correctly scoped token."""
+    payload = _payload(token, identity, now)
+    scope = payload.get("scp")
+    if not isinstance(scope, str) or not hmac.compare_digest(scope, _scope(identity, connection)):
+        raise TokenError(MSG_OTHER_ACCOUNT)
+    return _track_id(payload)
 
 
 def validate_audio(result, max_bytes=MAX_STREAM_BYTES):

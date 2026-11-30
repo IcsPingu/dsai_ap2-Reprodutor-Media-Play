@@ -77,3 +77,10 @@ sem confirmação específica.
 Remover a conexão não apaga faixas, playlists nem arquivos locais: apenas desfaz o vínculo
 com a instância remota. O filtro **Origem → Navidrome** e as regras de playlists
 inteligentes por origem/plataforma passam a reconhecer essas faixas.
+
+## Reprodução remota
+Quando a API opcional está ativa, a reprodução passa por um gateway autenticado: o
+navegador recebe apenas um token opaco de 5 minutos, nunca a URL, o usuário, a senha ou o
+token do Subsonic. O gateway exige a mesma conta e conexão, encaminha intervalos `Range`
+quando o servidor aceita e filtra os cabeçalhos de áudio. A resposta fica limitada a 30 MB
+por requisição e falhas de rede aparecem como mensagens fixas, sem detalhes privados.

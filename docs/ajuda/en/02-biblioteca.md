@@ -73,3 +73,10 @@ confirmation.
 Removing the connection does not delete tracks, playlists or local files: it only clears
 the link to the remote instance. The **Source → Navidrome** filter and smart playlist
 rules by source/platform recognize these tracks.
+
+## Remote playback
+When the optional API is running, playback goes through an authenticated gateway: the
+browser receives only a five-minute opaque token, never the URL, username, password or
+Subsonic token. The gateway requires the same account and connection, forwards `Range`
+requests accepted by the server and filters audio headers. Each response is capped at
+30 MB and network failures appear as fixed messages without private details.

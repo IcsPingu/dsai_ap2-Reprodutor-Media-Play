@@ -41,6 +41,10 @@ class PlaybackTokenTests(unittest.TestCase):
 
     def test_other_account_and_other_connection(self):
         token = playback.issue("alice", TRACK_ID, ALICE, now=1000)
+        self.assertEqual(playback.verify_identity(token, "alice", now=1001), TRACK_ID)
+        with self.assertRaises(playback.TokenError) as other_user:
+            playback.verify_identity(token, "bob", now=1001)
+        self.assertEqual(str(other_user.exception), playback.MSG_OTHER_ACCOUNT)
         with self.assertRaises(playback.TokenError) as other_user:
             playback.verify(token, "bob", ALICE, now=1001)
         self.assertEqual(str(other_user.exception), playback.MSG_OTHER_ACCOUNT)
