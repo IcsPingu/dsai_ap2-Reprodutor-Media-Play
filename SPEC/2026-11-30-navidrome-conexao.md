@@ -64,3 +64,24 @@ Data: 2026-11-30
 - 24 chaves novas semeadas nos 41 catálogos; help PT/EN atualizado; suíte
   completa com 394 testes OK, `compileall`, `git diff --check`, browser checks
   e validação OpenSpec estrita sem falhas.
+
+## Token de reprodução
+
+Data: 2026-11-30
+
+## Escopo
+- `core/navidrome_playback.py` emite tokens com ID aleatório de 32 hex, expiração
+  de 5 minutos, ID local da faixa e escopo HMAC-SHA256 derivado de
+  `MEDIA_PLAY_CREDENTIAL_KEY`, conta e fingerprint da conexão.
+- A assinatura usa `hmac.compare_digest`; o payload é decodificado somente depois
+  da validação da assinatura. URL, usuário, senha, salt e token Subsonic nunca
+  entram no token entregue ao navegador.
+- `validate_audio` aceita apenas `audio/*` ou `application/octet-stream`, respeita
+  o limite de 30 MB e devolve somente `content-type`, `content-length`,
+  `accept-ranges`, `content-range` e `etag`.
+
+## Aceite
+- Testes cobrem ida e volta do token, ausência de segredos/URL no texto, token
+  forjado, malformado, expirado, de outra conta e de outra conexão, IDs inválidos,
+  chave ausente e filtragem de cabeçalhos/tipo/tamanho de áudio.
+- 4 chaves novas semeadas nos 41 catálogos; suíte completa com 399 testes OK.

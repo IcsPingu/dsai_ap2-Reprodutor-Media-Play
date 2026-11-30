@@ -81,6 +81,11 @@ def _key_material():
     return value
 
 
+def credential_material():
+    """Public accessor for the configured secret material (never returns a key file)."""
+    return _key_material()
+
+
 def _fernet(material=None):
     material = material or _key_material()
     key = base64.urlsafe_b64encode(hashlib.sha256(material.encode("utf-8")).digest())
