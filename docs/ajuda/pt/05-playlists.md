@@ -29,6 +29,13 @@ do mesmo ID. Exporte o relatório ou a playlist resultante em M3U, PLS e JSON.
 Planos guardados no Community Cloud podem desaparecer após reinício; exporte o relatório
 e remova planos antigos quando atingir o limite de 50.
 
+## Navidrome
+O painel **🔌 Playlists Navidrome** aparece em **🎵 Playlists** quando há conexão salva.
+Ele lista as playlists remotas por página. **Importar playlist** cria uma playlist local
+somente com faixas já importadas desta instância, preservando a ordem remota. Posições
+cuja faixa ainda não foi importada ficam registradas como pendentes; o app nunca inventa
+substituto. Importar a mesma playlist novamente reaproveita a criada antes.
+
 ## Fila
 - **Tocar depois** e **Adicionar ao final** não interrompem a música atual.
 - Só as próximas faixas podem ser movidas ou removidas.

@@ -2,6 +2,7 @@ import unittest
 
 from core.sources import (
     PLATFORM_HOSTS, is_local_track, normalize_external_url, platform_for_url,
+    source_type, track_platform,
 )
 
 
@@ -50,3 +51,10 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(is_local_track({"source_type": "local"}))
         self.assertFalse(is_local_track({"source_type": "external"}))
         self.assertFalse(is_local_track({"source_type": "unknown"}))
+
+    def test_navidrome_origin_is_kept(self):
+        track = {"source_type": "navidrome", "external_url": "", "platform": "Navidrome"}
+        self.assertFalse(is_local_track(track))
+        self.assertEqual(source_type(track), "navidrome")
+        self.assertEqual(track_platform(track), "Navidrome")
+        self.assertEqual(source_type({"source_type": "unknown"}), "external")

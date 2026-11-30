@@ -29,6 +29,14 @@ positions; the resulting playlist includes each track ID once. Export the report
 the selected tracks as M3U, PLS or JSON. Plans stored on Community Cloud may disappear
 after a restart; export your report and remove old plans if you reach the limit of 50.
 
+## Navidrome
+The **🔌 Navidrome playlists** panel appears in **🎵 Playlists** when a connection is
+saved. It lists remote playlists page by page. **Import playlist** creates a local
+playlist containing only tracks already imported from that instance, preserving remote
+order. Positions whose track has not been imported stay recorded as pending; the app
+never invents a substitute. Importing the same playlist again reuses the one created
+before.
+
 ## Queue
 - **Play next** and **Add to the end** do not interrupt the current song.
 - Only upcoming tracks can be moved or removed.

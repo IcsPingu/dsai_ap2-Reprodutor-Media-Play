@@ -21,7 +21,7 @@ The search box understands fields:
 | `plays:>=5` | played 5 times or more |
 | `rating:>=4` | 4 stars or more |
 | `fav:yes` / `lyrics:yes` | favorite / has lyrics |
-| `source:link` / `source:radio` | only links or radios |
+| `source:link` / `source:radio` / `source:navidrome` | only links, radios or Navidrome tracks |
 | `-genre:rock` | excludes rock |
 | `a OR b` | either one |
 
@@ -56,3 +56,20 @@ local file writes and records a revision. For external links, only library metad
 afterwards, undo is refused so a newer edit is not overwritten. Revisions and cache are
 private to the account, bounded and removable; deleting a revision ends undo without
 changing the current library. Network failures are shown without modifying the library.
+
+## Navidrome catalog
+After saving a connection in **⚙️ Settings → Security**, the **🔌 Navidrome catalog**
+panel appears in the Library. Choose **Artists**, **Albums** or **Tracks**; for tracks,
+enter a search term. **Previous** and **Next** page through the catalog without loading
+the whole library at once.
+
+Select only the items you want and click **Import selected**. Importing creates local
+references with a stable ID and **Navidrome** origin; importing again reuses the existing
+references. Nothing is downloaded from or written to the remote server. In **Tracks**,
+the preview lists additions, changes, removals and conflicts. Each category must be
+checked explicitly; conflicts with local edits are never overwritten without their own
+confirmation.
+
+Removing the connection does not delete tracks, playlists or local files: it only clears
+the link to the remote instance. The **Source → Navidrome** filter and smart playlist
+rules by source/platform recognize these tracks.

@@ -34,7 +34,7 @@ def validate_rule(rule):
     elif field in ("source_type", "platform"):
         if operator not in ("equals", "not_equals"):
             raise ValueError("Operador de origem inválido.")
-        choices = ("local", "external", "radio") if field == "source_type" else PLATFORMS
+        choices = ("local", "external", "radio", "navidrome") if field == "source_type" else PLATFORMS
         if value not in choices:
             raise ValueError("Selecione uma origem ou plataforma válida.")
     elif field == "duration":

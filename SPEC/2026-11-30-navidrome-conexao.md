@@ -29,3 +29,38 @@ Data: 2026-11-30
 - AppTest cobre teste sem gravação, duas confirmações obrigatórias, gravação
   cifrada, remoção e erro de autenticação sem vazar segredo.
 - 35 chaves novas semeadas nos 41 catálogos; `test_i18n.py` e extração sem faltas.
+
+## Catálogo, importação e sincronização
+
+Data: 2026-11-30
+
+## Escopo
+- `core/subsonic_catalog.py` normaliza respostas tolerantes de `getArtists`,
+  `getAlbumList2`, `getAlbum`, `getSearch3`, `getPlaylists` e `getPlaylist`, com
+  páginas de no máximo 100 itens e até 20 páginas. Endpoints sem `total` avançam
+  somente quando a página volta cheia; nenhum JSON bruto ou URL autenticada é
+  guardado no estado da interface.
+- `core/navidrome_library.py` importa só registros selecionados, cria ID local
+  estável `navidrome:<fingerprint>:<remote_id>` e deduplica por `remote_id`. A
+  prévia separa adições, alterações, remoções e conflitos; a aplicação exige
+  aprovação por categoria e nunca sobrescreve edição local marcada como conflito.
+- Faixas importadas passam a ser reconhecidas como origem e plataforma
+  **Navidrome** em filtros, busca avançada e playlists inteligentes. A conexão
+  remota nunca é usada para escrever; desconectar preserva faixas, playlists e
+  arquivos locais.
+- Playlists remotas preservam a ordem; posições sem faixa importada ficam
+  pendentes e nunca recebem substituto. Reimportar a mesma playlist reaproveita
+  a criada anteriormente.
+- A interface expõe os painéis **🔌 Catálogo Navidrome** na Biblioteca e
+  **🔌 Playlists Navidrome** em Playlists. Limites de 20 itens por página e
+  200 registros por importação/sincronização.
+
+## Aceite
+- Testes determinísticos cobrem paginação, campos ausentes, IDs inválidos,
+  importação repetida, isolamento por conta, conflito, remoção aprovada e
+  playlist com posição pendente.
+- AppTests cobrem busca/importação, aplicação de alteração aprovada, playlist
+  remota e aviso sem conexão, sem tráfego de rede.
+- 24 chaves novas semeadas nos 41 catálogos; help PT/EN atualizado; suíte
+  completa com 394 testes OK, `compileall`, `git diff --check`, browser checks
+  e validação OpenSpec estrita sem falhas.

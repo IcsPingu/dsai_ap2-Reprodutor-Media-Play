@@ -78,6 +78,16 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(result, ["a", "b", "c"])
         self.assertEqual(self.library, original)
 
+    def test_navidrome_source_and_platform_rules(self):
+        library = [
+            {"id": "remote", "source_type": "navidrome", "platform": "Navidrome"},
+            {"id": "local", "source_type": "local", "filepath": "a.mp3"},
+        ]
+        validate_definition(definition(rule("source_type", "navidrome")))
+        validate_definition(definition(rule("platform", "Navidrome")))
+        self.assertEqual(self.ids(definition(rule("source_type", "navidrome")), library), ["remote"])
+        self.assertEqual(self.ids(definition(rule("platform", "Navidrome")), library), ["remote"])
+
     def test_invalid_duration_in_track_does_not_match(self):
         for value in (None, "bad", float("nan"), float("inf"), -1):
             track = dict(id="bad", duration=value)

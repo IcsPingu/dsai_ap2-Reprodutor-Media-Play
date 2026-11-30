@@ -366,6 +366,9 @@ elif menu == "📚 Biblioteca de Mídias":
     from ui.metadata_enrichment import render_metadata_enrichment
     render_metadata_enrichment(library)
 
+    from ui.navidrome_library import render_navidrome_library
+    render_navidrome_library()
+
     if not filtered_lib:
         st.warning(t("Nenhuma música encontrada na biblioteca."))
     else:
@@ -476,6 +479,8 @@ elif menu == "🎵 Playlists":
     render_playlist_import(st.session_state.library)
     from ui.transfer import render_transfer
     render_transfer(st.session_state.library)
+    from ui.navidrome_library import render_navidrome_playlists
+    render_navidrome_playlists()
 
     st.divider()
 

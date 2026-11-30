@@ -28,7 +28,7 @@ MAX_JSON_BYTES = 2 * 1024 * 1024
 MAX_STREAM_BYTES = 30 * 1024 * 1024
 READ_CHUNK = 64 * 1024
 METHODS = frozenset({
-    "ping", "getArtists", "getAlbum", "getSearch3", "getPlaylists", "getPlaylist", "stream",
+    "ping", "getArtists", "getAlbumList2", "getAlbum", "getSearch3", "getPlaylists", "getPlaylist", "stream",
 })
 ALLOWED_HEADERS = ("content-type", "content-length", "accept-ranges", "content-range", "etag")
 PARAM_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")

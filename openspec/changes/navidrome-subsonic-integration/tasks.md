@@ -8,9 +8,9 @@
 
 ## 2. Catálogo e playlists Subsonic
 
-- [ ] 2.1 Criar `core/subsonic_catalog.py` com navegação paginada de artistas, álbuns, faixas e playlists, normalização tolerante de respostas e limites de página; verificar com testes determinísticos de paginação e campos ausentes.
-- [ ] 2.2 Criar `core/navidrome_library.py` com importação explícita, IDs locais estáveis, deduplicação por `remote_id`, prévia de sincronização com conflitos e sem escrita remota; verificar com testes de repetição, conflito, remoção e isolamento por conta.
-- [ ] 2.3 Expor navegação, importação e sincronização em `ui/navidrome_library.py` na Biblioteca/Playlists, com documentação PT/EN e i18n; verificar com AppTest e `test_i18n.py`.
+- [x] 2.1 Criar `core/subsonic_catalog.py` com navegação paginada de artistas, álbuns, faixas e playlists, normalização tolerante de respostas e limites de página; verificar com testes determinísticos de paginação e campos ausentes.
+- [x] 2.2 Criar `core/navidrome_library.py` com importação explícita, IDs locais estáveis, deduplicação por `remote_id`, prévia de sincronização com conflitos e sem escrita remota; verificar com testes de repetição, conflito, remoção e isolamento por conta.
+- [x] 2.3 Expor navegação, importação e sincronização em `ui/navidrome_library.py` na Biblioteca/Playlists, com documentação PT/EN e i18n; verificar com AppTest e `test_i18n.py`.
 
 ## 3. Reprodução autorizada
 

@@ -23,7 +23,7 @@ A caixa de busca entende campos:
 | `plays:>=5` | ouvida 5 vezes ou mais |
 | `rating:>=4` | 4 estrelas ou mais |
 | `fav:sim` / `lyrics:sim` | favorita / com letra |
-| `source:link` / `source:radio` | só links ou rádios |
+| `source:link` / `source:radio` / `source:navidrome` | só links, rádios ou faixas Navidrome |
 | `-genre:rock` | exclui rock |
 | `a OR b` | uma coisa ou outra |
 
@@ -60,3 +60,20 @@ metadados mudaram depois, o desfazer é recusado para não apagar a edição mai
 Revisões e cache são privadas da conta, limitadas e removíveis; excluir uma revisão
 encerra o desfazer, mas não altera a biblioteca atual. Falhas de rede aparecem na tela
 sem modificar a biblioteca.
+
+## Catálogo Navidrome
+Depois de salvar uma conexão em **⚙️ Configurações → Segurança**, o painel
+**🔌 Catálogo Navidrome** aparece na Biblioteca. Escolha **Artistas**, **Álbuns** ou
+**Faixas**; para faixas, informe um termo de busca. A paginação usa **Anterior** e
+**Próxima** e nunca carrega a biblioteca inteira de uma vez.
+
+Selecione apenas os itens desejados e clique em **Importar selecionadas**. A importação
+cria referências locais com ID estável e origem **Navidrome**; repetir a importação
+reaproveita as referências existentes. Não há download ou gravação no servidor remoto.
+Em **Faixas**, a prévia mostra adições, alterações, remoções e conflitos. Cada categoria
+precisa ser marcada explicitamente; conflitos com edições locais nunca são sobrescritos
+sem confirmação específica.
+
+Remover a conexão não apaga faixas, playlists nem arquivos locais: apenas desfaz o vínculo
+com a instância remota. O filtro **Origem → Navidrome** e as regras de playlists
+inteligentes por origem/plataforma passam a reconhecer essas faixas.
