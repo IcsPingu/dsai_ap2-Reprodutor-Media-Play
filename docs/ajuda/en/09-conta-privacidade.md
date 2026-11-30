@@ -8,6 +8,11 @@ before clearing the queue.
 ## Security
 - **Change password** asks for the current password.
 - **Activity log** lists sign-ins, imports, deletions and backups of the account.
+- **🔌 Navidrome** adds, tests and removes a connection to your own server. Use public
+  HTTPS only, with no credentials in the URL. The password is encrypted on the server
+  only when `MEDIA_PLAY_CREDENTIAL_KEY` is configured; select **Save in this account**
+  and confirm **Yes, require credential key** to persist it. None of it appears in the
+  browser, in backups or in logs.
 - **🗑 Delete account** removes the account and all its data; it cannot be undone.
 
 ## Backup

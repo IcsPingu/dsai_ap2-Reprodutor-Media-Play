@@ -2,9 +2,9 @@
 
 ## 1. Conexão segura por conta
 
-- [ ] 1.1 Adicionar `cryptography` a `requirements.txt` e criar `core/navidrome_config.py` com conexão por conta, cifra Fernet derivada de `MEDIA_PLAY_CREDENTIAL_KEY`, recusa sem chave, fingerprint da chave e remoção; verificar com testes de isolamento, chave ausente/trocada e segredo nunca em texto puro.
-- [ ] 1.2 Criar `core/subsonic_client.py` com validação HTTPS pública, resolução DNS de IPs globais, sem redirects automáticos, headers `u/t/s/v/c/f`, timeout, limites de resposta e erros sem segredos; verificar com testes de SSRF, redirect, payload inválido e sanitização.
-- [ ] 1.3 Criar `ui/navidrome_settings.py` e integrar em Configurações com testar/salvar/atualizar/remover conexão; documentar PT/EN e chaves de i18n; verificar com AppTest e `test_i18n.py`.
+- [x] 1.1 Adicionar `cryptography` a `requirements.txt` e criar `core/navidrome_config.py` com conexão por conta, cifra Fernet derivada de `MEDIA_PLAY_CREDENTIAL_KEY`, recusa sem chave, fingerprint da chave e remoção; verificar com testes de isolamento, chave ausente/trocada e segredo nunca em texto puro.
+- [x] 1.2 Criar `core/subsonic_client.py` com validação HTTPS pública, resolução DNS de IPs globais, sem redirects automáticos, headers `u/t/s/v/c/f`, timeout, limites de resposta e erros sem segredos; verificar com testes de SSRF, redirect, payload inválido e sanitização.
+- [x] 1.3 Criar `ui/navidrome_settings.py` e integrar em Configurações com testar/salvar/atualizar/remover conexão; documentar PT/EN e chaves de i18n; verificar com AppTest e `test_i18n.py`.
 
 ## 2. Catálogo e playlists Subsonic
 

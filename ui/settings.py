@@ -100,6 +100,8 @@ def render_settings():
         from ui.activity import render_activity
         render_activity()
         _delete()
+        from ui.navidrome_settings import render_navidrome_settings
+        render_navidrome_settings()
     with data:
         _usage()
         from ui.backup import render_backup

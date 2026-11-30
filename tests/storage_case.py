@@ -5,7 +5,8 @@ from contextlib import ExitStack
 from unittest.mock import patch
 
 from core import (jobs, library, playlist, lyrics, audio_settings, match_store,
-                  metadata_enrichment, metadata_revisions, transfer_store)
+                  metadata_enrichment, metadata_revisions, navidrome_config,
+                  transfer_store)
 from core.user_storage import select_user, reset_user
 
 
@@ -51,6 +52,9 @@ class StorageCase(unittest.TestCase):
         ))
         self.stack.enter_context(patch.object(
             metadata_revisions, "LEGACY_REVISIONS", os.path.join(self.root, "metadata_revisions")
+        ))
+        self.stack.enter_context(patch.object(
+            navidrome_config, "LEGACY_FILE", os.path.join(self.root, "navidrome", "connection.json")
         ))
 
     def add_links(self):
