@@ -26,16 +26,16 @@
 
 ## 4. Enriquecimento com MusicBrainz (metadata-enrichment)
 
-- [ ] 4.1 Criar o cliente `core/musicbrainz.py` com User-Agent informativo, rate limiter (mínimo 1,1 s), até três tentativas, Retry-After limitado e cancelamento; verificar com testes de rate limit e erros simulados.
-- [ ] 4.2 Criar `core/metadata_enrichment.py` com busca de gravações/candidatos por título/artista/ID, seleção de gravação e lançamento, e diff por campo; verificar com testes determinísticos sem rede.
-- [ ] 4.3 Criar o journal de revisões em `core/metadata_revisions.py` com estado prepared/applied/failed/undone, fingerprints antes/depois e restauro sem sobrescrever edições novas; verificar com testes de undo e conflito.
-- [ ] 4.4 Implementar UI de busca, propostas, aplicação revisada, undo e falhas em `ui/metadata_enrichment.py`; verificar com AppTest.
-- [ ] 4.5 Atualizar idiomas, help, prompts, `SPEC/` e registrar o incremento 4; verificar com testes de i18n e `openspec validate cross-platform-music-toolkit --strict`.
+- [x] 4.1 Criar o cliente `core/musicbrainz.py` com User-Agent informativo, rate limiter (mínimo 1,1 s), até três tentativas, Retry-After limitado e cancelamento; verificar com testes de rate limit e erros simulados.
+- [x] 4.2 Criar `core/metadata_enrichment.py` com busca de gravações/candidatos por título/artista/ID, seleção de gravação e lançamento, e diff por campo; verificar com testes determinísticos sem rede.
+- [x] 4.3 Criar o journal de revisões em `core/metadata_revisions.py` com estado prepared/applied/failed/undone, fingerprints antes/depois e restauro sem sobrescrever edições novas; verificar com testes de undo e conflito.
+- [x] 4.4 Implementar UI de busca, propostas, aplicação revisada, undo e falhas em `ui/metadata_enrichment.py`; verificar com AppTest.
+- [x] 4.5 Atualizar idiomas, help, prompts, `SPEC/` e registrar o incremento 4; verificar com testes de i18n e `openspec validate cross-platform-music-toolkit --strict`.
 
 ## 5. Integração e validação do conjunto
 
-- [ ] 5.1 Rodar a suíte de testes completa com a baseline atual e registrar falhas preexistentes separadamente; verificar com comando de teste.
-- [ ] 5.2 Rodar `compileall`, testes de browser e validação OpenSpec estrita antes de cada commit de incremento; verificar com comandos de build/teste.
+- [x] 5.1 Rodar a suíte de testes completa com a baseline atual e registrar falhas preexistentes separadamente; verificar com comando de teste.
+- [x] 5.2 Rodar `compileall`, testes de browser e validação OpenSpec estrita antes de cada commit de incremento; verificar com comandos de build/teste.
 - [ ] 5.3 Executar os quatro incrementos na ordem com commit completo por funcionalidade (código, testes, docs, i18n, prompts), sem push automático; verificar com `git log` e CI local.
 - [ ] 5.4 Ao final, validar o change, registrar sessão em `prompts/sessoes/` e seguir o fluxo de archive.
 

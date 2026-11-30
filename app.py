@@ -363,6 +363,9 @@ elif menu == "📚 Biblioteca de Mídias":
     from ui.track_matching import render_track_matching
     render_track_matching(library)
 
+    from ui.metadata_enrichment import render_metadata_enrichment
+    render_metadata_enrichment(library)
+
     if not filtered_lib:
         st.warning(t("Nenhuma música encontrada na biblioteca."))
     else:

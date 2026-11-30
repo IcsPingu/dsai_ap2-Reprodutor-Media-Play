@@ -42,3 +42,21 @@ mudam) e também aplica uma nota a todas.
 ## Links e rádios
 Em **📁 Importar Áudios** você pode guardar links de serviços (Spotify, YouTube, Deezer…)
 e rádios online. Links abrem no serviço; rádios tocam num player separado.
+
+## Enriquecer com MusicBrainz
+Em **Enriquecer metadados (MusicBrainz)**, selecione uma faixa e autorize a consulta.
+São enviados apenas título, artista e identificadores; nunca áudio, caminhos locais,
+senhas ou tokens. A busca é opcional e usa no máximo três tentativas, limite de uma
+requisição por segundo e cache de 24 horas por conta.
+
+Escolha a gravação e o lançamento: álbum, ano e capa seguem o lançamento escolhido.
+A capa só é buscada quando você marca **Incluir capa do lançamento**. Cada campo
+mostra o valor atual e o proposto; marque somente os que deseja aplicar. O app grava
+o arquivo local de forma verificada e registra uma revisão. Em links externos, apenas
+os metadados da biblioteca mudam.
+
+**Revisões de metadados** permite desfazer uma revisão aplicada. Se o arquivo ou os
+metadados mudaram depois, o desfazer é recusado para não apagar a edição mais recente.
+Revisões e cache são privadas da conta, limitadas e removíveis; excluir uma revisão
+encerra o desfazer, mas não altera a biblioteca atual. Falhas de rede aparecem na tela
+sem modificar a biblioteca.

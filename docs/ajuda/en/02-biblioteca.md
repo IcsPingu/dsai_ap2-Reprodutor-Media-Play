@@ -40,3 +40,19 @@ can also apply one rating to all of them.
 ## Links and radios
 In **📁 Import Audio** you can save links to services (Spotify, YouTube, Deezer…) and online
 radios. Links open in the service; radios play in a separate player.
+
+## Enrich with MusicBrainz
+In **Enrich metadata (MusicBrainz)**, select a track and authorize the lookup. Only the
+title, artist and identifiers are sent; never audio, local paths, passwords or tokens.
+The search is optional and uses at most three attempts, a one-request-per-second limit
+and a 24-hour cache per account.
+
+Pick the recording and the release: album, year and cover follow the chosen release.
+The cover is fetched only when you check **Include release cover**. Every field shows
+its current and proposed value; check only the ones you want to apply. The app verifies
+local file writes and records a revision. For external links, only library metadata changes.
+
+**Metadata revisions** lets you undo an applied revision. If the file or metadata changed
+afterwards, undo is refused so a newer edit is not overwritten. Revisions and cache are
+private to the account, bounded and removable; deleting a revision ends undo without
+changing the current library. Network failures are shown without modifying the library.

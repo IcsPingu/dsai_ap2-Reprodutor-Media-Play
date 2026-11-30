@@ -777,3 +777,37 @@ preparar a integração Navidrome/Subsonic e registrar a sessão.
 
 Validação: suíte de tarefas, i18n e OpenSpec estrito executadas antes do commit.
 
+---
+
+# AP2 — 2026-11-30 — Enriquecimento MusicBrainz
+
+## Pedido de David Tavares
+
+Concluir o quarto incremento do toolkit na ordem aprovada, mantendo o fluxo OpenSpec,
+o consentimento explícito para consultas externas e o registro da sessão.
+
+## Resposta do agente
+
+- `core/musicbrainz.py` usa cliente injetável com transporte, resolvedor, relógio e
+  espera simulados nos testes. User-Agent informativo, HTTPS fixo, hosts e IPs públicos
+  revalidados em cada redirect, no máximo três redirects e três tentativas,
+  `Retry-After` limitado a 30 s, limitador compartilhado de 1,1 s, limites de 2 MB para
+  JSON e 10 MB para imagem, e cancelamento entre esperas e leituras.
+- `core/metadata_enrichment.py` separa busca, escolha de gravação/lançamento e diff por
+  campo. Álbum, ano e capa dependem do lançamento escolhido; identificadores e
+  procedência são aditivos. Cache de 24 horas por conta com no máximo 200 entradas e
+  limpeza explícita.
+- `core/metadata_revisions.py` registra `prepared/applied/failed/undone` com cópia
+  exata do arquivo local, capa anterior ou ausência, fingerprints antes/depois e
+  limites de dez revisões e 1 GB por conta. Desfazer revalida o fingerprint posterior
+  e recusa sobrescrever edições posteriores. Falhas restauram os componentes alterados.
+- `ui/metadata_enrichment.py` exige autorização por faixa antes de qualquer consulta,
+  mostra o diff campo a campo, aplica somente caixas marcadas, busca capa apenas quando
+  pedida e oferece desfazer, limpeza de revisões e do cache.
+- 20 testes novos (7 de cliente, 5 de sugestões, 6 de revisões e 2 AppTests) com
+  respostas determinísticas; nenhuma consulta real é requisito de CI.
+- 65 chaves novas traduzidas nos 42 catálogos; help PT/EN e
+  `SPEC/2026-11-30-enriquecimento-musicbrainz.md` atualizados.
+
+Validação: testes do incremento, i18n, `compileall` e OpenSpec estrito antes do commit.
+
