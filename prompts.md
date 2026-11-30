@@ -721,3 +721,30 @@ Implementado o primeiro incremento do change `cross-platform-music-toolkit`
 Validação: 12 testes novos (comparador, store, isolamento e UI AppTest), i18n completo,
 OpenSpec change válido. Série completa pendente de rodada final antes do commit.
 
+---
+
+# AP2 — 2026-11-30 — Transferências revisadas e meta de código funcional
+
+## Pedido de David Tavares
+
+Concluir prévia/revisão/aplicação/exportação de playlists, continuar com Navidrome e
+outras features e maximizar linhas de código funcional até 100 mil, sem código artificial.
+
+## Resposta do agente
+
+- `ui/transfer.py` expõe a prévia na aba Playlists, com decisão explícita por posição,
+  aplicação idempotente, exclusão de plano e relatórios JSON/CSV e playlists exportáveis.
+- `core/transfer_plan.py` e `core/transfer_store.py` revalidam plano, origem e candidato
+  no momento da aplicação; IDs de plano são hex de 32 caracteres; decisões salvas por
+  posição. O campo `transfer_plan_id` em playlists é aditivo e não sobrescreve listas.
+- 19 testes de transferência, incluindo AppTest, isolamento por conta, plano expirado,
+  candidato removido, metadados alterados, repetições e escape de CSV.
+- 29 chaves novas em 42 catálogos; `test_i18n.py` OK; help PT/EN e SPEC atualizados.
+- Meta esclarecida: 100 mil linhas de **código funcional** (aplicação + testes),
+  excluindo traduções, documentação e duplicação sem uso.
+- Change separado `navidrome-subsonic-integration` proposto com conexão por conta,
+  credenciais criptografadas mediante `MEDIA_PLAY_CREDENTIAL_KEY`, catálogo/playlists
+  Subsonic e reprodução por gateway sem vazar credenciais ao navegador.
+
+Validação: 19 testes de transferência e 9 de i18n passando; OpenSpec estrito OK.
+

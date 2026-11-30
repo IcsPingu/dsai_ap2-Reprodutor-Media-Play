@@ -471,6 +471,8 @@ elif menu == "🎵 Playlists":
 
     from ui.playlist_io import render_playlist_export, render_playlist_import
     render_playlist_import(st.session_state.library)
+    from ui.transfer import render_transfer
+    render_transfer(st.session_state.library)
 
     st.divider()
 

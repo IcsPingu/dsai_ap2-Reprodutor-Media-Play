@@ -17,6 +17,18 @@ Cada playlist baixa como M3U, PLS ou JSON. Para importar, envie um desses arquiv
 **mapeamento de caminhos** (`C:\Musicas => /home/eu/Musicas`) ajuda quando a playlist veio de
 outro computador. Os caminhos só são comparados com a biblioteca, nunca abertos.
 
+## Transferir entre origens
+Em **🎵 Playlists → Transferir playlist**, escolha uma playlist manual/inteligente ou envie
+um M3U/PLS/JSON e selecione o destino. A prévia usa apenas faixas e links que **já estão
+na sua biblioteca**; não acessa nem altera Spotify, YouTube ou outros provedores.
+Revise cada posição: escolha um candidato ou **Ignorar** explicitamente. Uma faixa
+sem candidato permanece no relatório. Depois de revisar todas, **Aplicar transferência**
+cria uma nova playlist nesta conta, sem sobrescrever a original.
+O relatório CSV/JSON mantém posições repetidas; a playlist criada consolida repetições
+do mesmo ID. Exporte o relatório ou a playlist resultante em M3U, PLS e JSON.
+Planos guardados no Community Cloud podem desaparecer após reinício; exporte o relatório
+e remova planos antigos quando atingir o limite de 50.
+
 ## Fila
 - **Tocar depois** e **Adicionar ao final** não interrompem a música atual.
 - Só as próximas faixas podem ser movidas ou removidas.

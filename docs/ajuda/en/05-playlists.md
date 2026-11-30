@@ -18,6 +18,17 @@ Every playlist downloads as M3U, PLS or JSON. To import, upload one of those fil
 mapping** (`C:\Music => /home/me/Music`) helps when the playlist came from another computer.
 Paths are only compared with the library, never opened.
 
+## Transfer between sources
+In **🎵 Playlists → Transferir playlist**, choose a manual/smart playlist or upload an
+M3U/PLS/JSON file, then select a destination. Preview uses only tracks and links
+**already in your library**; it cannot access or modify Spotify, YouTube or other providers.
+Review each position by selecting a candidate or explicitly skipping it. Unmatched tracks
+remain in the report. Once all positions are reviewed, applying creates a **new** playlist
+in this account without replacing the original. CSV/JSON reports preserve repeated
+positions; the resulting playlist includes each track ID once. Export the report or
+the selected tracks as M3U, PLS or JSON. Plans stored on Community Cloud may disappear
+after a restart; export your report and remove old plans if you reach the limit of 50.
+
 ## Queue
 - **Play next** and **Add to the end** do not interrupt the current song.
 - Only upcoming tracks can be moved or removed.
