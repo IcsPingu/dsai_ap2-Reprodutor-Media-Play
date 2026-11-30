@@ -5,26 +5,25 @@ secret can be written or read, and a swapped key fails without overwriting the
 previous record.
 """
 
-import base64
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import InvalidToken
 
+from core import secret_key
 from core.i18n import N_
 from core.sources import normalize_external_url
 from core.user_storage import atomic_json, scoped_path, serialized
 
-KEY_ENV = "MEDIA_PLAY_CREDENTIAL_KEY"
+KEY_ENV = secret_key.KEY_ENV
 LEGACY_FILE = "storage/navidrome/connection.json"
 RELATIVE_FILE = "navidrome/connection.json"
-MIN_KEY_LENGTH = 16
+MIN_KEY_LENGTH = secret_key.MIN_KEY_LENGTH
 FORBIDDEN_FIELDS = ("password", "token", "secret", "api_key")
 
 MSG_KEY_MISSING = N_("MEDIA_PLAY_CREDENTIAL_KEY não está configurada no servidor.")
@@ -72,13 +71,10 @@ class Connection:
 
 
 def _key_material():
-    value = os.environ.get(KEY_ENV, "")
-    if not isinstance(value, str) or not value.strip():
-        raise ConfigError(MSG_KEY_MISSING)
-    value = value.strip()
-    if len(value) < MIN_KEY_LENGTH:
-        raise ConfigError(MSG_KEY_WEAK)
-    return value
+    try:
+        return secret_key.key_material()
+    except secret_key.KeyConfigError as error:
+        raise ConfigError(str(error)) from None
 
 
 def credential_material():
@@ -87,14 +83,13 @@ def credential_material():
 
 
 def _fernet(material=None):
-    material = material or _key_material()
-    key = base64.urlsafe_b64encode(hashlib.sha256(material.encode("utf-8")).digest())
-    return Fernet(key)
+    return secret_key.fernet(material or _key_material())
 
 
 def fingerprint():
     """Short public identifier of the active credential key."""
-    return hashlib.sha256(_key_material().encode("utf-8")).hexdigest()[:16]
+    _key_material()
+    return secret_key.key_fingerprint()
 
 
 def _path():

@@ -22,6 +22,7 @@ class NavidromeConfigTests(StorageCase):
         self.assertEqual(connection.password(), "segredo-muito-forte")
         raw = config._path().read_text(encoding="utf-8")
         self.assertNotIn("segredo-muito-forte", raw)
+        self.assertNotIn(KEY, raw)
         self.assertNotIn("segredo-muito-forte", repr(connection))
         self.assertNotIn(connection.ciphertext, repr(connection))
         self.assertNotIn(connection.nonce, repr(connection))
