@@ -1,10 +1,12 @@
 import os
 from types import SimpleNamespace
+import tempfile
 import unittest
 from unittest.mock import patch
 
 from core import navidrome_playback as playback
 from core.subsonic_client import StreamResult
+from core.user_storage import database
 
 KEY = "chave-de-teste-com-32-caracteres"
 ALICE = SimpleNamespace(key_fingerprint="abc123")
@@ -15,7 +17,9 @@ TRACK_ID = "navidrome:abc123:t1"
 
 class PlaybackTokenTests(unittest.TestCase):
     def setUp(self):
-        stack = patch.dict(os.environ, MEDIA_PLAY_CREDENTIAL_KEY=KEY)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        stack = patch.dict(os.environ, MEDIA_PLAY_CREDENTIAL_KEY=KEY, MEDIA_PLAY_DATA=self.temp.name)
         stack.start()
         self.addCleanup(stack.stop)
 
@@ -24,8 +28,18 @@ class PlaybackTokenTests(unittest.TestCase):
         self.assertEqual(playback.verify(token, "alice", ALICE, now=1001), TRACK_ID)
         self.assertNotIn("https://", token)
         self.assertNotIn("abc123", token)
+        self.assertNotIn("alice", token)
         self.assertNotIn("t1", token)
         self.assertLessEqual(len(token), playback.MAX_TOKEN_CHARS)
+
+    def test_resolve_without_bearer_and_unknown_index(self):
+        token = playback.issue("alice", TRACK_ID, ALICE, now=1000)
+        self.assertEqual(playback.resolve(token, now=1001), ("alice", TRACK_ID, "abc123"))
+        with database() as connection:
+            connection.execute("DELETE FROM playback_tokens")
+        with self.assertRaises(playback.TokenError) as unknown:
+            playback.resolve(token, now=1001)
+        self.assertEqual(str(unknown.exception), playback.MSG_INVALID_TOKEN)
 
     def test_forged_malformed_and_expired_tokens(self):
         token = playback.issue("alice", TRACK_ID, ALICE, now=1000)

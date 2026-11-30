@@ -6,6 +6,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 from core.audio_formats import audio_mime_type
 from core.library import resolve_filepath
+from core import navidrome_browser as remote_browser
+from core import navidrome_library as remote_library
 from core.sources import is_local_track
 from core.user_storage import user_directory, select_user
 from core.listening_history import history_state, record_confirmation
@@ -132,8 +134,30 @@ def render_browser_player(player):
     marks = load_bookmarks()
     # Ganhos editados na biblioteca valem também para faixas já na fila.
     library = {item["id"]: item for item in st.session_state.get("library") or []}
+    cache = st.session_state.setdefault("navidrome_browser_cache", {})
+    warnings = set()
     for track in player.queue:
         if not is_local_track(track):
+            if remote_library.is_navidrome(track):
+                try:
+                    media = remote_browser.browser_source(
+                        track, st.session_state.get("identity"), cache
+                    )
+                except ValueError as error:
+                    st.warning(t(str(error)))
+                    continue
+                if media["warning"]:
+                    warnings.add(media["warning"])
+                queue.append({
+                    "id": track["id"], "title": track.get("title", ""), "artist": track.get("artist", ""),
+                    "entry_id": track["_queue_id"], "duration": track.get("duration", 0),
+                    "src": media["src"],
+                    "lyrics": track_lyrics(track),
+                    "gain_db": track_gain(library.get(track["id"], track)),
+                    "replaygain": None,
+                    "bookmarks": [item.get("position", 0) for item in marks.get(track["id"], [])],
+                    "bpm": library.get(track["id"], track).get("bpm"),
+                })
             continue
         path = resolve_filepath(track.get("filepath", ""))
         if not path or not Path(path).is_file():
@@ -150,6 +174,8 @@ def render_browser_player(player):
             "bookmarks": [item.get("position", 0) for item in marks.get(track["id"], [])],
             "bpm": library.get(track["id"], track).get("bpm"),
         })
+    for message in sorted(warnings):
+        st.warning(t(message))
     _remember_queue(player)
     track = player.get_current_track()
     _component(

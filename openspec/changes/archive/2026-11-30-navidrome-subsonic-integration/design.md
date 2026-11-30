@@ -110,25 +110,31 @@ pois apagaria anotações locais e quebraria playlists existentes.
 ### 5. Stream por token opaco no gateway
 
 `api/routes_navidrome.py` expõe `GET /navidrome/stream/{opaque_token}` com
-autenticação Bearer da própria API ou token de reprodução de uso único. O token
-contém apenas identificador aleatório de 32 hex, `exp` curto e o `id` local da
-faixa; ele é assinado com HMAC-SHA256 usando a mesma chave de ambiente e não inclui
-URL, usuário nem senha. O endpoint resolve a conexão da conta autenticada, chama
-`stream` do Subsonic com `Range`, e devolve `StreamingResponse` filtrando
-`content-type`, `content-length`, `accept-ranges`, `content-range` e `etag`.
+autenticação Bearer da própria API ou, quando o elemento `<audio>` não pode enviar
+cabeçalhos, somente o token opaco. O token contém identificador aleatório de 32 hex,
+`exp` de cinco minutos, o `id` local da faixa e scopes derivados da conta/conexão;
+ele é assinado com HMAC-SHA256 usando a mesma chave de ambiente e não inclui URL,
+usuário nem senha. Um índice opaco no SQLite associa o `jti` à conta e ao fingerprint,
+sem gravar segredos, para que a rota restaure o contexto apenas durante a leitura.
 
-Qualquer redirect é seguido manualmente pelo cliente e revalidado. A resposta é
-encerrada se o servidor devolver tipo diferente de áudio ou exceder o tamanho
-máximo da faixa. O navegador recebe só o token opaco; a URL do servidor e o
-token Subsonic ficam no processo.
+O endpoint resolve a conexão da conta autenticada, chama `stream` do Subsonic com
+`Range` e devolve uma `Response` limitada filtrando `content-type`,
+`content-length`, `accept-ranges`, `content-range` e `etag`. Qualquer redirect é
+seguido manualmente pelo cliente e revalidado. A resposta é encerrada se o servidor
+devolver tipo diferente de áudio ou exceder 30 MB. `MEDIA_PLAY_CORS_ORIGINS` permite
+restringir origens sem credenciais de browser.
 
-No Streamlit puro, onde a rota FastAPI pode não existir, `ui/navidrome_player.py`
-usa `st.audio` com bytes buscados no servidor e limite explícito de 30 MB,
-informando que seek depende da API. Isso preserva reprodução sem vazar segredo,
-ainda que sem streaming parcial.
+`core/navidrome_browser.py` integra as faixas na fila do componente Streamlit. Com
+`MEDIA_PLAY_API_BASE_URL` válido (HTTPS de host público com DNS revalidado ou
+`http://localhost`/`127.0.0.1`), uma checagem `/health` em cache escolhe o gateway e
+o navegador recebe apenas a URL com o token. Sem API, o player busca os bytes
+diretamente, limita a 30 MB e exibe um aviso fixo; o seek parcial depende da API.
+Nenhuma das duas rotas devolve URL autenticada, usuário, senha, salt ou token do
+Subsonic ao browser.
 
 Alternativa rejeitada: devolver a URL autenticada do Navidrome ao componente de
-áudio; isso exposaria usuário/token no navegador e no histórico.
+áudio ou exigir Bearer no `<audio>`; o primeiro expõe segredos no histórico e o
+segundo impediria a reprodução sem cookies.
 
 ### 6. Limites, falhas e observabilidade
 

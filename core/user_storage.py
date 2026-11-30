@@ -29,6 +29,11 @@ def database():
     data_root().mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(data_root() / "accounts.sqlite", timeout=15)
     connection.execute("CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, salt TEXT NOT NULL, password TEXT NOT NULL)")
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS playback_tokens ("
+        "jti TEXT PRIMARY KEY, account TEXT NOT NULL, fingerprint TEXT NOT NULL, "
+        "track_id TEXT NOT NULL, exp INTEGER NOT NULL)"
+    )
     try:
         with connection:
             yield connection

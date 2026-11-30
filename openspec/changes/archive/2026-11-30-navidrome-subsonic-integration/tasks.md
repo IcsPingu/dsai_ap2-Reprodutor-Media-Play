@@ -16,12 +16,12 @@
 
 - [x] 3.1 Criar `core/navidrome_playback.py` com token opaco assinado, escopo por conta/faixa, expiração curta e validação de tipo/tamanho de áudio; verificar com testes de token forjado, expirado e outra conta.
 - [x] 3.2 Adicionar `api/routes_navidrome.py` com proxy `Range`, cabeçalhos filtrados e redirecionamentos revalidados; registrar rota em `api/main.py`; verificar com testes FastAPI de seek, conta diversa e falha de streaming.
-- [ ] 3.3 Integrar o player Streamlit ao gateway com fallback limitado a 30 MB e aviso quando a API não estiver disponível; documentar PT/EN e i18n; verificar com AppTest e teste de browser.
+- [x] 3.3 Integrar o player Streamlit ao gateway com fallback limitado a 30 MB e aviso quando a API não estiver disponível; documentar PT/EN e i18n; verificar com AppTest e teste de browser.
 
 ## 4. Integração e fechamento
 
-- [ ] 4.1 Rodar suíte completa com dependências de dev, `compileall`, validação OpenSpec estrita dos dois changes e checagem de segredos; verificar com comandos e saída limpa.
-- [ ] 4.2 Registrar sessão em `prompts.md` e `prompts/sessoes/`, atualizar README/help e medir linhas funcionais sem contar traduções; verificar com `git diff --check` e commit completo.
+- [x] 4.1 Rodar suíte completa com dependências de dev, `compileall`, validação OpenSpec estrita dos dois changes e checagem de segredos; verificar com comandos e saída limpa.
+- [x] 4.2 Registrar sessão em `prompts.md` e `prompts/sessoes/`, atualizar README/help e medir linhas funcionais sem contar traduções; verificar com `git diff --check` e commit completo.
 
 ## Workflow follow-up
 

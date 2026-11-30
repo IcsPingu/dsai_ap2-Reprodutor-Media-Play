@@ -16,6 +16,7 @@ import time
 from core import navidrome_config as config
 from core.i18n import N_
 from core.subsonic_client import ALLOWED_HEADERS, MAX_STREAM_BYTES, StreamResult
+from core.user_storage import database
 
 TOKEN_SECONDS = 300
 MAX_TOKEN_CHARS = 512
@@ -67,6 +68,24 @@ def _decode(value):
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
 
+def _jti(payload):
+    value = payload.get("jti")
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{32}", value):
+        raise TokenError(MSG_INVALID_TOKEN)
+    return value
+
+
+def _register(jti, identity, fingerprint, track_id, expiry, now):
+    """Keep an opaque capability index; no account name is placed in the token."""
+    with database() as connection:
+        connection.execute("DELETE FROM playback_tokens WHERE exp < ?", (int(now),))
+        connection.execute(
+            "INSERT OR REPLACE INTO playback_tokens (jti, account, fingerprint, track_id, exp) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (jti, identity, fingerprint, track_id, int(expiry)),
+        )
+
+
 def issue(identity, track_id, connection, *, now=None):
     """Create a signed token bound to one account, connection and local track id."""
     track_id = str(track_id or "").strip()
@@ -74,19 +93,25 @@ def issue(identity, track_id, connection, *, now=None):
         raise TokenError(MSG_INVALID_TOKEN)
     scope = _scope(identity, connection)
     issued = int(time.time() if now is None else now)
+    expiry = issued + TOKEN_SECONDS
+    jti = secrets.token_hex(16)
     payload = {
         "acc": _account_scope(identity),
-        "exp": issued + TOKEN_SECONDS,
-        "jti": secrets.token_hex(16),
+        "exp": expiry,
+        "jti": jti,
         "scp": scope,
         "tid": track_id,
     }
     body = _encode(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8"))
     signature = hmac.new(_key(), body.encode("ascii"), hashlib.sha256).hexdigest()
+    _register(
+        jti, str(identity).strip(), str(getattr(connection, "key_fingerprint", "") or ""),
+        track_id, expiry, issued,
+    )
     return f"{body}.{signature}"
 
 
-def _payload(token, identity, now):
+def _verified(token, now):
     if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_CHARS or token.count(".") != 1:
         raise TokenError(MSG_INVALID_TOKEN)
     body, signature = token.split(".")
@@ -106,10 +131,45 @@ def _payload(token, identity, now):
         raise TokenError(MSG_INVALID_TOKEN)
     if expiry < int(time.time() if now is None else now):
         raise TokenError(MSG_EXPIRED_TOKEN)
+    _jti(payload)
+    _track_id(payload)
+    return payload
+
+
+def _payload(token, identity, now):
+    payload = _verified(token, now)
     account_scope = payload.get("acc")
     if not isinstance(account_scope, str) or not hmac.compare_digest(account_scope, _account_scope(identity)):
         raise TokenError(MSG_OTHER_ACCOUNT)
     return payload
+
+
+def resolve(token, *, now=None):
+    """Return (account, track id, fingerprint) for a token presented without a bearer."""
+    payload = _verified(token, now)
+    jti = _jti(payload)
+    with database() as connection:
+        row = connection.execute(
+            "SELECT account, fingerprint, track_id, exp FROM playback_tokens WHERE jti = ?", (jti,)
+        ).fetchone()
+    account, fingerprint, track_id, expiry = row if row is not None else (None, None, None, None)
+    if account is None or expiry != payload["exp"] or track_id != payload["tid"]:
+        raise TokenError(MSG_INVALID_TOKEN)
+    if expiry < int(time.time() if now is None else now):
+        raise TokenError(MSG_EXPIRED_TOKEN)
+    scope = payload.get("scp")
+    if not isinstance(scope, str) or not hmac.compare_digest(
+        scope, _scope(account, _ConnectionStub(fingerprint))
+    ):
+        raise TokenError(MSG_INVALID_TOKEN)
+    return account, track_id, fingerprint
+
+
+class _ConnectionStub:
+    """Minimal object used to recompute a scope from an indexed fingerprint."""
+
+    def __init__(self, fingerprint):
+        self.key_fingerprint = fingerprint
 
 
 def verify_identity(token, identity, *, now=None):

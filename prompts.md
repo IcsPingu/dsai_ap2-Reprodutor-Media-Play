@@ -834,3 +834,49 @@ sessão, mantendo o registro fiel das validações e de qualquer falha preexiste
   `account-jobs` e `metadata-enrichment`, preservando Purpose e todos os requisitos e
   cenários. Validação estrita de specs, archived e do conjunto completa sem falhas.
 
+---
+
+# AP2 — 2026-11-30 — Navidrome/Subsonic e fechamento
+
+## Pedido de David Tavares
+
+Concluir a integração Navidrome/Subsonic iniciada com autorização explícita, manter
+o fluxo OpenSpec, integrar o player ao gateway com fallback limitado, validar o
+conjunto, arquivar o change e registrar a sessão.
+
+## Resposta do agente
+
+- Fase 1 (`48a387e`): conexão cifrada por conta em `core/navidrome_config.py`,
+  cliente Subsonic determinístico em `core/subsonic_client.py` e UI em
+  Configurações → Segurança. `MEDIA_PLAY_CREDENTIAL_KEY` é obrigatória; sem ela
+  nada é gravado e a troca de chave não sobrescreve a conexão anterior.
+- Fase 2 (`e3e235e`): catálogo paginado, importação explícita com IDs locais
+  estáveis, deduplicação por `remote_id`, prévia de sincronização e playlists
+  remotas sem escrita no servidor. Filtros, busca e playlists inteligentes passaram
+  a reconhecer a origem Navidrome.
+- Fase 3.1 (`ad5fbbb`): token opaco HMAC-SHA256, expiração de cinco minutos,
+  escopo por conta/conexão/faixa e validação de tipo/tamanho/cabeçalhos de áudio.
+- Fase 3.2 (`97bb83b`): gateway FastAPI com emissão de token, verificação da conta
+  antes de carregar a conexão, proxy de `Range`, cabeçalhos filtrados e cliente
+  falso nos testes. A rota chama o Subsonic com o ID remoto, nunca o ID local.
+- Fase 3.3: `core/navidrome_browser.py` escolhe o gateway quando a API responde e
+  usa bytes limitados a 30 MB com aviso quando não responde. A base da API exige
+  HTTPS de host público com DNS revalidado ou HTTP somente em localhost. O índice
+  opaco do token no SQLite permite que o `<audio>` redima o token sem Bearer,
+  preservando assinatura, expiração, fingerprint e escopo da faixa. As filas
+  aceitam faixas Navidrome apenas no player do browser; links e rádios continuam
+  externos.
+- 8 testes novos e 5 chaves i18n novas nos 41 catálogos; duas mensagens antigas
+  foram removidas. README e help PT/EN documentam `MEDIA_PLAY_API_BASE_URL` e
+  `MEDIA_PLAY_CORS_ORIGINS`.
+- Validação: 411 testes OK, `compileall`, `git diff --check`, extração i18n sem
+  faltas, varredura de segredos restrita às fixtures, validação OpenSpec estrita,
+  `browser_check.py` e `browser_pages.py` OK. `browser_flow.py` permanece com a
+  falha preexistente de contagem na playlist inteligente, também observada no
+  commit limpo `463e2c6`.
+- Linhas funcionais mesureadas: 11.397 no app e 6.862 nos testes (18.259 no total),
+  contando apenas linhas não vazias e não-comentário em Python de aplicação/teste.
+- Change arquivado como `2026-11-30-navidrome-subsonic-integration` com 11/11
+  tarefas; specs principais `navidrome-connection`, `subsonic-library` e
+  `subsonic-playback` sincronizadas. Nenhum push foi feito.
+

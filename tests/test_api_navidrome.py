@@ -59,6 +59,14 @@ class NavidromeApiTests(ApiCase):
         self.assertNotIn("set-cookie", response.headers)
         self.assertEqual(fake.calls, [("t1", "bytes=0-4", None)])
 
+    def test_token_only_stream_for_browser(self):
+        token = self.token()
+        fake = FakeClient()
+        with patch("api.routes_navidrome.build_client", return_value=fake):
+            response = self.call("GET", f"/navidrome/stream/{token}", headers={})
+        self.assertEqual(response.content, b"AUDIO")
+        self.assertEqual(fake.calls, [("t1", None, None)])
+
     def test_other_account_and_unknown_track_are_denied(self):
         token = self.token()
         bob = self.login("bob")

@@ -31,7 +31,8 @@ from core.playlist import (
 )
 from core.user_storage import authenticate, register, select_user
 from core.library_filters import filter_library, missing_metadata, track_format
-from core.player import AudioPlayer, start_local_collection
+from core.player import AudioPlayer, playable_tracks, start_collection
+from core.navidrome_library import is_navidrome
 from core.sources import is_local_track, SOURCE_LABELS, track_platform
 from ui.components import (
     load_css,
@@ -140,8 +141,8 @@ player: AudioPlayer = st.session_state.player
 
 def play_collection(tracks, selected_id=None):
     """Todos os pontos de entrada compartilham a mesma política de fila local."""
-    started, skipped = start_local_collection(player, tracks, selected_id)
-    if not any(is_local_track(track) for track in tracks):
+    started, skipped = start_collection(player, tracks, selected_id)
+    if not playable_tracks(tracks, player.browser):
         st.session_state.playback_feedback = (
             "warning", t("Não há faixas locais nesta coleção. Abra os links nos serviços.")
         )
@@ -394,7 +395,7 @@ elif menu == "📚 Biblioteca de Mídias":
                 from ui.radio import render_radio_button
                 if is_radio(track):
                     render_radio_button(player, track, "lib_radio")
-                elif not is_local_track(track):
+                elif not is_local_track(track) and not is_navidrome(track):
                     render_external_link(track)
                 else:
                     if st.button(t("▶ Play"), key=f"lib_play_{track['id']}"):

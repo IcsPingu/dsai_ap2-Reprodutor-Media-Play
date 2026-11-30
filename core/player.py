@@ -4,8 +4,9 @@ import time
 import threading
 import queue
 from typing import List, Dict, Any, Optional
+from core.navidrome_library import is_navidrome
 from core.playback_queue import EditableQueue, queue_entry
-from core.sources import is_local_track, local_tracks
+from core.sources import is_local_track
 
 try:
     import pygame
@@ -14,12 +15,17 @@ except ImportError:
     PYGAME_AVAILABLE = False
 
 
-def start_local_collection(player, tracks, selected_id=None):
-    """Inicia somente arquivos locais; retorna (iniciou, links excluídos).
+def playable_tracks(tracks, browser=False):
+    """Local files always play; Navidrome references play only in the browser."""
+    return [
+        track for track in tracks
+        if is_local_track(track) or (browser and is_navidrome(track))
+    ]
 
-    Coleções externas e seleções inválidas não alteram a reprodução atual.
-    """
-    filtered = local_tracks(tracks)
+
+def start_collection(player, tracks, selected_id=None):
+    """Start a playable collection; return (started, skipped entries)."""
+    filtered = playable_tracks(tracks, getattr(player, "browser", False))
     skipped = len(tracks) - len(filtered)
     if not filtered:
         return False, skipped
@@ -32,6 +38,11 @@ def start_local_collection(player, tracks, selected_id=None):
     index = next(idx for idx, track in enumerate(filtered) if track["id"] == selected["id"])
     player.set_queue(filtered, start_index=index)
     return player.play(selected), skipped
+
+
+def start_local_collection(player, tracks, selected_id=None):
+    """Backward-compatible entry point; now browser-aware for Navidrome tracks."""
+    return start_collection(player, tracks, selected_id)
 
 
 class _PygameThread(threading.Thread):
@@ -164,7 +175,7 @@ class AudioPlayer(EditableQueue):
 
     def set_queue(self, tracks: List[Dict[str, Any]], start_index: int = 0):
         selected = tracks[start_index] if 0 <= start_index < len(tracks) else None
-        filtered = local_tracks(tracks)
+        filtered = playable_tracks(tracks, self.browser)
         self.queue = [queue_entry(track) for track in filtered]
         self.original_queue = list(self.queue)
         self.queue_version += 1
@@ -187,16 +198,24 @@ class AudioPlayer(EditableQueue):
     def play(self, track: Optional[Dict[str, Any]] = None, start_pos: float = 0.0) -> bool:
         from core.library import resolve_filepath
 
-        if track is not None and not is_local_track(track):
+        if track is not None and not playable_tracks([track], self.browser):
             return False
+        remote_track = bool(track and self.browser and is_navidrome(track))
         if track:
-            filepath = resolve_filepath(track.get("filepath", ""))
-            track["filepath"] = filepath
+            filepath = resolve_filepath(track.get("filepath", "")) if not remote_track else ""
+            if not remote_track:
+                track["filepath"] = filepath
             found = False
             for idx, item in enumerate(self.queue):
-                item_path = resolve_filepath(item.get("filepath", ""))
-                item["filepath"] = item_path
-                if (item.get("_queue_id") == track.get("_queue_id") if track.get("_queue_id") else item_path == filepath):
+                if track.get("_queue_id") and item.get("_queue_id"):
+                    same = item.get("_queue_id") == track.get("_queue_id")
+                elif remote_track or (self.browser and is_navidrome(item)):
+                    same = item.get("id") == track.get("id")
+                else:
+                    item_path = resolve_filepath(item.get("filepath", ""))
+                    item["filepath"] = item_path
+                    same = item_path == filepath
+                if same:
                     self.current_index = idx
                     found = True
                     break
@@ -206,8 +225,16 @@ class AudioPlayer(EditableQueue):
                 self.current_index = 0
 
         target = self.get_current_track()
-        if not target or not is_local_track(target):
+        if not target or not playable_tracks([target], self.browser):
             return False
+        target_remote = self.browser and is_navidrome(target)
+        if target_remote:
+            self.is_playing = True
+            self.is_paused = False
+            self._play_start_time = time.time()
+            self._play_start_pos = start_pos
+            self._paused_at_pos = start_pos
+            return True
 
         resolved_path = resolve_filepath(target.get("filepath", ""))
         if not os.path.exists(resolved_path):

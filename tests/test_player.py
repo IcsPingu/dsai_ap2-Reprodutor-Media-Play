@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from core.player import AudioPlayer, start_local_collection
+from core.player import AudioPlayer, start_collection, start_local_collection
 
 
 class PlayerTests(unittest.TestCase):
@@ -70,3 +70,17 @@ class PlayerTests(unittest.TestCase):
         self.assertEqual(before, (self.player.queue, self.player.current_index))
         self.assertEqual(start_local_collection(self.player, mixed), (True, 2))
         self.assertEqual(self.player.get_current_track()["id"], "a")
+
+    def test_browser_queue_accepts_navidrome_but_desktop_does_not(self):
+        remote = {"id": "navidrome:abc123:t1", "source_type": "navidrome", "remote_id": "t1",
+                  "filepath": "", "duration": 100}
+        self.assertFalse(start_collection(self.player, [remote])[0])
+        self.assertFalse(self.player.play(remote))
+        with patch("core.player.PYGAME_AVAILABLE", False):
+            browser = AudioPlayer(browser=True)
+        browser._send = Mock()
+        started, skipped = start_collection(browser, [self.external, remote])
+        self.assertTrue(started)
+        self.assertEqual(skipped, 1)
+        self.assertEqual(browser.get_current_track()["id"], remote["id"])
+        browser._send.assert_not_called()

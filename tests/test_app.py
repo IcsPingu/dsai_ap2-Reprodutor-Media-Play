@@ -150,7 +150,7 @@ class AppTests(StorageCase):
         before = list(player.queue), player.command_version, player.current_index
         next(b for b in app.button if b.label == "Reproduzir seleção inteligente").click().run()
         self.assertEqual(before, (player.queue, player.command_version, player.current_index))
-        self.assertTrue(any("Não há faixas locais" in w.value for w in app.warning))
+        self.assertTrue(any("Não há faixas reproduzíveis" in w.value for w in app.warning))
         self.assertEqual(len(app.get("link_button")), 2)
         # Uma definição que inclui toda a coleção gera apenas a faixa local na fila.
         playlist.update_smart_playlist(smart["id"], "Mixed", {

@@ -220,6 +220,20 @@ ou redeploys. Mantenha os arquivos originais. O app exibe esse aviso no login e 
 Localmente, `MEDIA_PLAY_DATA` permite escolher um diretório; o padrão é `storage/private`.
 O SQLite contém somente contas; biblioteca e playlists continuam em JSON.
 
+### Navidrome (opcional)
+
+Uma conexão por conta pode ser salva em **Configurações → Segurança**. Ela exige
+`MEDIA_PLAY_CREDENTIAL_KEY` (mínimo de 16 caracteres) no servidor; sem essa chave nada é
+gravado e a troca de chave não sobrescreve a conexão anterior. O catálogo é somente leitura
+e a importação cria referências locais estáveis, sem escrever no servidor remoto.
+
+Para reproduzir pelo gateway da API opcional, defina `MEDIA_PLAY_API_BASE_URL` no
+Streamlit (`http://127.0.0.1:8000` localmente ou uma origem HTTPS pública). A API pode
+usar `MEDIA_PLAY_CORS_ORIGINS` para limitar origens; o padrão é permitir qualquer origem
+sem credenciais. Sem API, o player faz download direto limitado a 30 MB e avisa na tela.
+O SQLite também guarda apenas índices opacos de tokens de reprodução, nunca senhas,
+URLs autenticadas ou tokens do Subsonic.
+
 O áudio toca exclusivamente no navegador no modo web. Use os controles nativos
 para play, pausa, posição e volume; os botões abaixo controlam anterior, próxima,
 parada, aleatório e repetição. Se o navegador bloquear autoplay, clique em Play.

@@ -29,6 +29,34 @@ class BrowserQueueTests(StorageCase):
         self.assertEqual([track["id"] for track in sent["queue"]], ["local"])
         self.assertTrue(sent["queue"][0]["src"].startswith("data:audio/wav;base64,"))
 
+    def test_navidrome_track_uses_gateway_source_and_shows_warning(self):
+        from core import navidrome_browser as browser
+        from core.i18n import t
+
+        remote = dict(
+            _queue_id="remote_entry", id="navidrome:abc123:t1", source_type="navidrome",
+            platform="Navidrome", remote_id="t1", connection_fingerprint="abc123",
+            title="Remota", artist="Ana", duration=100,
+        )
+        player = SimpleNamespace(
+            queue=[remote], get_current_track=lambda: remote,
+            queue_version=2, command_version=2, is_playing=True, is_paused=False,
+            _paused_at_pos=0, volume=.8, repeat_mode="off",
+        )
+        source = {"src": "http://127.0.0.1:8000/navidrome/stream/opaco", "fallback": False,
+                  "warning": browser.MSG_API_UNAVAILABLE}
+        with patch.object(browser_player.st, "session_state", {"identity": "alice"}), \
+                patch.object(browser_player.remote_browser, "browser_source", return_value=source) as get_source, \
+                patch.object(browser_player.st, "warning") as warning, \
+                patch.object(browser_player, "_component", return_value=None) as component:
+            browser_player.render_browser_player(player)
+        sent = component.call_args.kwargs["queue"]
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0]["src"], source["src"])
+        self.assertEqual(get_source.call_args.args[0]["id"], remote["id"])
+        self.assertEqual(get_source.call_args.args[1], "alice")
+        warning.assert_any_call(t(browser.MSG_API_UNAVAILABLE))
+
     def test_render_restores_authenticated_context_before_loading_history(self):
         player = SimpleNamespace(
             queue=[], get_current_track=lambda: None, queue_version=0,

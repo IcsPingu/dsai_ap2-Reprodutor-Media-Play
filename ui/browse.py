@@ -4,8 +4,7 @@ import streamlit as st
 from core.i18n import t
 from core.library_browse import find_group, groups, paginate, sub_groups
 from core.playback_queue import format_duration
-from core.player import start_local_collection
-from core.sources import is_local_track
+from core.player import playable_tracks, start_collection
 from core.library import resolve_coverpath
 
 COLUMNS = 4
@@ -41,16 +40,16 @@ def _grid(items, prefix):
 
 
 def _play(player, tracks, append=False):
-    local = [track for track in tracks if is_local_track(track)]
-    if not local:
-        st.warning(t("Não há faixas locais neste grupo."))
+    playable = playable_tracks(tracks, getattr(player, "browser", False))
+    if not playable:
+        st.warning(t("Não há faixas reproduzíveis neste grupo."))
         return
     if append:
-        for track in local:
+        for track in playable:
             player.enqueue(track)
-        st.toast(t("{count} faixa(s) adicionada(s) à fila.", count=len(local)))
+        st.toast(t("{count} faixa(s) adicionada(s) à fila.", count=len(playable)))
     else:
-        start_local_collection(player, local)
+        start_collection(player, playable)
     st.rerun()
 
 
@@ -82,8 +81,10 @@ def _detail(player, library, kind, key):
         first, second, third = st.columns([6, 1, 1])
         first.text(f"{number}. {track.get('title', '')} — {track.get('artist', '')}")
         second.caption(track.get("duration_str", ""))
-        if is_local_track(track) and third.button("▶", key=f"browse_track_{track['id']}", help=t("Tocar a partir desta faixa")):
-            start_local_collection(player, [item for item in group["tracks"] if is_local_track(item)], track["id"])
+        if playable_tracks([track], getattr(player, "browser", False)) and third.button(
+            "▶", key=f"browse_track_{track['id']}", help=t("Tocar a partir desta faixa")
+        ):
+            start_collection(player, group["tracks"], track["id"])
             st.rerun()
 
 

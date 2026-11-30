@@ -9,7 +9,7 @@ from core.playlist import (
 )
 from core.smart_playlists import evaluate
 from core.sources import is_local_track, track_platform, PLATFORMS, SOURCE_LABELS
-from core.player import start_local_collection
+from core.player import playable_tracks, start_collection
 from ui.components import render_external_link
 
 FIELDS = {
@@ -190,14 +190,14 @@ def render_smart_playlists(player):
     from ui.playlist_io import render_playlist_export
     render_playlist_export(playlist, tracks)
     if st.button(t("Reproduzir seleção inteligente"), disabled=not tracks):
-        if not any(is_local_track(track) for track in tracks):
+        if not playable_tracks(tracks, getattr(player, "browser", False)):
             st.session_state.smart_playback_warning = (
-                identity, t("Não há faixas locais nesta seleção. Abra os links nos serviços.")
+                identity, t("Não há faixas reproduzíveis nesta seleção. Abra os links nos serviços.")
             )
             st.rerun()
         else:
             st.session_state.pop("smart_playback_warning", None)
-            started, skipped = start_local_collection(player, tracks)
+            started, skipped = start_collection(player, tracks)
             if started:
                 if skipped:
                     st.session_state.smart_playback_feedback = (

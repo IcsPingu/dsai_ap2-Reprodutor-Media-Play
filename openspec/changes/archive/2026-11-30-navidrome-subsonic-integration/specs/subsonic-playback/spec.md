@@ -35,3 +35,18 @@ encerrar fluxos com erro e omitir segredos dos logs.
 #### Scenario: Servidor indisponível durante streaming
 - **WHEN** o servidor interrompe a transferência
 - **THEN** o player exibe falha recuperável sem alterar o arquivo de origem
+
+### Requirement: Integração com o player do navegador
+O sistema SHALL incluir faixas Navidrome na fila do player e escolher o gateway
+quando a API estiver disponível; na ausência dela, SHALL usar áudio limitado a
+30 MB com aviso explícito, sem expor credenciais ao navegador.
+
+#### Scenario: Gateway disponível
+- **WHEN** o player prepara uma faixa Navidrome e a API responde
+- **THEN** o elemento de áudio recebe somente uma URL com token opaco e nenhum
+  segredo, usuário ou endereço autenticado
+
+#### Scenario: API indisponível
+- **WHEN** o player prepara uma faixa Navidrome e a API não responde
+- **THEN** o áudio é carregado em bytes com limite de 30 MB e um aviso fixo é
+  exibido, sem revelar detalhes da conexão remota

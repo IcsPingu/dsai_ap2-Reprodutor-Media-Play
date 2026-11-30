@@ -80,3 +80,9 @@ browser receives only a five-minute opaque token, never the URL, username, passw
 Subsonic token. The gateway requires the same account and connection, forwards `Range`
 requests accepted by the server and filters audio headers. Each response is capped at
 30 MB and network failures appear as fixed messages without private details.
+
+Set `MEDIA_PLAY_API_BASE_URL` on the Streamlit server (`http://127.0.0.1:8000` for a local
+installation or a public HTTPS origin) and, if needed, `MEDIA_PLAY_CORS_ORIGINS` on the API.
+If the API does not respond, the player warns and loads the audio straight from Navidrome,
+also capped at 30 MB. The **▶ Play** button and the queue accept Navidrome tracks; external
+links and radio stations still open in their services.

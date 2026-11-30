@@ -2,11 +2,12 @@
 
 import math
 import uuid
-from core.sources import is_local_track
+from core.sources import is_local_track, source_type
 
 
 def queue_entry(track):
-    if not isinstance(track, dict) or not track.get("id") or not is_local_track(track):
+    navidrome = isinstance(track, dict) and source_type(track) == "navidrome"
+    if not isinstance(track, dict) or not track.get("id") or not (is_local_track(track) or navidrome):
         raise ValueError("Escolha uma faixa válida da biblioteca.")
     entry = dict(track)
     entry["_queue_id"] = uuid.uuid4().hex

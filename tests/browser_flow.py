@@ -227,7 +227,7 @@ def main():
                     expect(page.get_by_text("2 faixa(s) correspondem às regras.", exact=True)).to_be_visible()
                     before = audio.evaluate("(audio) => ({src:audio.src,time:audio.currentTime})")
                     page.get_by_role("button", name="Reproduzir seleção inteligente", exact=True).click()
-                    expect(page.get_by_text("Não há faixas locais nesta seleção.", exact=False)).to_be_visible()
+                    expect(page.get_by_text("Não há faixas reproduzíveis nesta seleção.", exact=False)).to_be_visible()
                     assert audio.evaluate("(audio) => audio.src") == before["src"]
                     assert audio.evaluate("(audio) => audio.currentTime") >= before["time"]
                     checks.append("Playlist inteligente por origem preserva reprodução ao conter só links")
