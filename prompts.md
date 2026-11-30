@@ -811,3 +811,26 @@ o consentimento explícito para consultas externas e o registro da sessão.
 
 Validação: testes do incremento, i18n, `compileall` e OpenSpec estrito antes do commit.
 
+---
+
+# AP2 — 2026-11-30 — Fechamento do toolkit
+
+## Pedido de David Tavares
+
+Validar o conjunto dos quatro incrementos, arquivar o change OpenSpec e registrar a
+sessão, mantendo o registro fiel das validações e de qualquer falha preexistente.
+
+## Resposta do agente
+
+- Suíte completa com 359 testes OK; `compileall`, `git diff --check`, extração de i18n,
+  `browser_check.py` e `browser_pages.py` OK. `browser_flow.py` falha esperando 2 faixas
+  em playlist inteligente por origem local e encontra 3; o mesmo comportamento foi
+  reproduzido no commit limpo `463e2c6`, portanto é preexistente.
+- Quatro commits funcionais, um por incremento, na ordem aprovada: correspondência
+  entre plataformas, transferência de playlists, tarefas por conta e MusicBrainz.
+- `cross-platform-music-toolkit` concluído com 24/24 tarefas e arquivado em
+  `openspec/changes/archive/2026-11-30-cross-platform-music-toolkit`.
+- Deltas sincronizados para `openspec/specs/track-matching`, `playlist-transfer`,
+  `account-jobs` e `metadata-enrichment`, preservando Purpose e todos os requisitos e
+  cenários. Validação estrita de specs, archived e do conjunto completa sem falhas.
+

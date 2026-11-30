@@ -36,8 +36,8 @@
 
 - [x] 5.1 Rodar a suíte de testes completa com a baseline atual e registrar falhas preexistentes separadamente; verificar com comando de teste.
 - [x] 5.2 Rodar `compileall`, testes de browser e validação OpenSpec estrita antes de cada commit de incremento; verificar com comandos de build/teste.
-- [ ] 5.3 Executar os quatro incrementos na ordem com commit completo por funcionalidade (código, testes, docs, i18n, prompts), sem push automático; verificar com `git log` e CI local.
-- [ ] 5.4 Ao final, validar o change, registrar sessão em `prompts/sessoes/` e seguir o fluxo de archive.
+- [x] 5.3 Executar os quatro incrementos na ordem com commit completo por funcionalidade (código, testes, docs, i18n, prompts), sem push automático; verificar com `git log` e CI local.
+- [x] 5.4 Ao final, validar o change, registrar sessão em `prompts/sessoes/` e seguir o fluxo de archive.
 
 ## Workflow follow-up
 
