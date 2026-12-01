@@ -1,450 +1,181 @@
 # Reprodutor Media Play
 
-Aplicação de reprodução e gerenciamento de músicas desenvolvida em Python com Streamlit.
+Reprodutor e organizador de músicas feito em Python com Streamlit. Toca arquivos MP3, WAV e FLAC no navegador, mantém uma biblioteca por conta, monta playlists manuais e por regras, guarda o histórico do que foi ouvido e permite cadastrar links de plataformas de streaming junto aos arquivos locais.
 
-O sistema permite importar músicas, organizar uma biblioteca, criar playlists, visualizar capas de álbuns e controlar a reprodução de áudio.
+## Autoria
 
-## Links de plataformas musicais
+O projeto foi criado na AP1 por **Adan Alexey** e **Luiz Nicollas**, no repositório [lnicollas/dsai_ap1-Reprodutor-Media-Play](https://github.com/lnicollas/dsai_ap1-Reprodutor-Media-Play). A versão original tinha reprodução de MP3 com Pygame, biblioteca com leitura de tags ID3, playlists, edição de metadados, fila de reprodução e uma interface inspirada no Windows Media Player.
 
-A biblioteca também pode guardar links HTTPS de músicas, com título informado
-manualmente (artista e álbum são opcionais). O app reconhece Spotify, YouTube,
-YouTube Music, Apple Music, Deezer, SoundCloud, Tidal e Amazon Music pelos hosts
-listados em `core/sources.py`. Por exemplo, `https://open.spotify.com/track/123`
-é Spotify e `https://music.youtube.com/watch?v=123` é YouTube Music.
-Outros hosts HTTPS válidos aparecem como **Link externo**, por exemplo
-`https://example.org/music/123`. Não há consulta de disponibilidade ou metadados,
-login, download nem streaming integrado desses serviços.
+Na AP2, entre 13/11 e 30/11/2026, o projeto foi evoluído por **David Tavares** e **João Gonçalves** no fork [IcsPingu/dsai_ap2-Reprodutor-Media-Play](https://github.com/IcsPingu/dsai_ap2-Reprodutor-Media-Play), com apoio dos agentes Codex, Claude Code e OpenCode.
 
-São recusados links sem HTTPS, com credenciais, espaços internos, controles ou
-hostname inválido. A validação não garante que um site seja seguro: confira o
-hostname exibido antes de abrir. Hosts parecidos, como
-`open.spotify.com.example.org`, não recebem a identificação Spotify.
+## O que mudou na AP2
 
-URLs equivalentes não criam duplicatas: espaços externos, caixa do hostname,
-porta 443 e fragmento são ignorados. Caminho e query são preservados; links
-diferentes para a mesma música podem continuar sendo registros distintos.
+As mudanças que mais afetam quem usa ou mantém o projeto são estas:
 
-### Compatibilidade e backup
+- O áudio toca no navegador, por um componente próprio em HTML e JavaScript, e não mais pelo Pygame no servidor. Isso faz a reprodução funcionar na versão publicada.
+- Cada pessoa cria uma conta e tem biblioteca, playlists, histórico e preferências separados.
+- A biblioteca aceita MP3, WAV e FLAC, com as tags lidas no formato nativo de cada um.
+- Há 425 testes automatizados e integração contínua no GitHub Actions.
+- A interface está em 43 idiomas.
 
-Antes de usar esta versão, faça backup do diretório de dados das contas
-(`storage/private` por padrão, ou `MEDIA_PLAY_DATA`). Preserve também os JSONs
-legados `storage/library.json` e `storage/playlists.json`, se existirem.
-Faixas antigas sem origem são tratadas como locais;
-seus IDs e referências de playlists não mudam. O carregamento não reescreve
-os arquivos: os campos adicionais são persistidos no próximo salvamento normal.
-Importações locais preservam os links já cadastrados. Metadados de links são
-editados apenas no JSON; nenhum arquivo de áudio é acessado para escrever tags.
+O código de produção passou de 1.262 para 12.514 linhas (contagem do `cloc`, sem linhas em branco e comentários). O relatório de revisão detalha a contagem por categoria, inclusive as 43 mil linhas de catálogos de tradução, que são dados e não lógica.
 
-Para voltar à versão anterior, restaure **o código e o backup de dados juntos**.
-A versão antiga não entende registros externos. Não há migração destrutiva nem
-remoção automática dos links para permitir downgrade. Contas autenticadas têm
-biblioteca, links, capas e playlists separados. O mesmo link pode ter metadados
-diferentes em contas diferentes. As escritas usam os locks e JSON atômico do
-projeto; no hosting, a persistência ainda depende do disco disponível.
+## Levantamento com os autores originais
 
-### Reprodução
+No início da AP2 abrimos a [Issue #1](https://github.com/lnicollas/dsai_ap1-Reprodutor-Media-Play/issues/1) no repositório original, com nossa análise do projeto e três perguntas. Na análise, registramos o que já funcionava e as limitações: a reprodução não funcionava na nuvem (o Pygame não tem saída de áudio no servidor), não havia testes, os metadados ficavam incompletos e só MP3 era aceito.
 
-Biblioteca e playlists podem misturar origens, mas **Reproduzir Áudios Locais**
-monta uma fila apenas com MP3, WAV e FLAC locais e informa quantos links foram excluídos.
-Os links são abertos manualmente no serviço, nunca automaticamente ao avançar
-a fila. Uma coleção só de links não interrompe a reprodução local atual.
+As respostas dos autores, em 13/11/2026, e o que fizemos com cada uma:
 
-O modo web usa o componente de áudio do navegador implementado pelo colega:
-play, pausa, seek e avanço usam eventos reais do elemento HTML5, sem tocar áudio
-via Pygame no servidor. O modo local Pygame permanece disponível no código.
-Links externos nunca são enviados ao componente de áudio. Isso não permite
-streaming protegido nem garante persistência dos arquivos no Streamlit Cloud.
+| Pergunta | Resposta dos autores | O que existe hoje |
+|---|---|---|
+| Funcionalidades planejadas e não feitas | Faltava suporte a outros formatos, como WAV, FLAC e AAC | WAV e FLAC implementados. AAC não é aceito na biblioteca local, só em episódios de podcast |
+| Uso local ou web | A proposta era web; pelo prazo, também foi adaptada para uso local | Reprodução no navegador e contas separadas para o uso web; o uso local continua funcionando |
+| Qualidade e manutenção | Dificuldade em identificar artistas e álbuns pelos metadados | Leitura correta das tags por formato, edição de tags no arquivo, edição em lote e sugestões do MusicBrainz com revisão |
 
-### Exemplo: uma playlist com três origens
+## Funcionalidades
 
-1. Entre ou crie uma conta. Em **Importar Áudios → Link de Plataforma**, adicione
-   `https://open.spotify.com/track/123` com um título.
-2. Adicione `https://example.org/music/456` como link genérico.
-3. Na aba de arquivos, importe um MP3, WAV ou FLAC seu.
-4. Crie uma playlist em **Playlists** e use **+ Playlist** para os três itens
-   na biblioteca. Eles permanecem juntos após recarregar.
-5. Use **Abrir no serviço** para cada link ou **Reproduzir Áudios Locais da Playlist**
-   para o arquivo local. Remover um item da playlist mantém a biblioteca.
+**Biblioteca.** Importação por upload de MP3, WAV e FLAC; favoritos; avaliação de 0 a 5 estrelas; filtros por formato, artista, álbum, origem e plataforma; busca avançada (`artist:"pink floyd" year:1970..1979 -genre:jazz`); navegação por artista, álbum e gênero com grade de capas; detecção de duplicatas; organização dos arquivos pelas tags.
 
-Esses URLs ilustram o formato; não garantem músicas disponíveis nos destinos.
-O fluxo foi verificado com MP3 silencioso e serviços interceptados, sem acesso
-à biblioteca real. Comandos dos testes e limitações estão em `tests/README.md`.
+**Reprodução.** Fila editável (tocar depois, adicionar ao final, reordenar); ordem aleatória que evita o mesmo artista em sequência; equalizador de 5 bandas com predefinições; normalização de volume; transição suave; letras sincronizadas (LRC) com sincronizador e modo karaokê; visualizador de espectro; marcadores, loop A-B, velocidade e timer para dormir.
 
-### Origem e plataformas nas playlists inteligentes
+**Playlists.** Playlists manuais e inteligentes (por regras combináveis com E/OU); importação e exportação em M3U, PLS e JSON; transferência de playlists com revisão item a item.
 
-Use os filtros **Origem** e **Plataforma** da biblioteca junto aos filtros de
-favoritas, formato, artista e álbum. Nas playlists inteligentes, os novos campos
-**Origem** e **Plataforma** aceitam comparações igual/diferente; por exemplo,
-Origem = Link externo e Plataforma = Spotify.
+**Histórico e descoberta.** Histórico de reproduções confirmadas, estatísticas, retrospectiva mensal ou anual com mapas de calor, recomendações com o motivo de cada sugestão, conquistas e metas semanais; exportação em CSV e no formato do ListenBrainz.
 
-Novos links compatíveis aparecem na próxima consulta, sem alterar a fila já
-tocando. A seleção mostra ações para abrir os links. Reprodução inteligente
-também exclui links com aviso; uma seleção só externa não interrompe o áudio.
-Links não têm formato de áudio nem duração conhecida: não correspondem a
-regras numéricas de duração. Plataforma é derivada da URL validada, não de um
-rótulo salvo arbitrariamente. Integração documentada em
-`SPEC/2026-11-16-platform-links-integration.md`.
+**Conteúdo extra.** Podcasts por RSS ou Atom, com retomada do ponto em que parou; rádios online.
 
-## 🔗 URL
+**Conta.** Troca de senha, exclusão da conta, uso de espaço, registro de atividades e backup e restauração em zip.
 
-Site: https://media-play-desktop-fxudwyu8pcp2zsjafpha6n.streamlit.app/
+**Interface.** 43 idiomas, com leitura da direita para a esquerda em árabe, hebraico, persa e urdu; temas clássico, escuro, claro, alto contraste e sépia; ajuste do tamanho do texto; central de ajuda em `docs/ajuda/`.
 
-## 👥 Dupla
+**Integrações.** Links HTTPS de Spotify, YouTube, YouTube Music, Apple Music, Deezer, SoundCloud, Tidal e Amazon Music, que abrem no próprio serviço (não há streaming nem download dessas plataformas); comparação entre músicas locais e links; sugestões de metadados do MusicBrainz; conexão com um servidor [Navidrome](https://www.navidrome.org/) da própria pessoa, com navegação no catálogo, importação e reprodução.
 
-- Adan Alexey
-- Luiz Nicollas
+## Arquitetura e tecnologias
 
-## 🛠️ Stack
+| Tecnologia | Uso |
+|---|---|
+| Python 3.13 | Linguagem do projeto (versão usada no CI) |
+| Streamlit | Interface web |
+| HTML e JavaScript | Componente de áudio em `ui/browser_player/` |
+| Mutagen | Leitura e gravação de tags (ID3 e Vorbis) |
+| Pillow | Capas de álbum |
+| Pygame | Modo de reprodução local, mantido da AP1 |
+| SQLite | Contas de usuário |
+| JSON | Biblioteca, playlists e demais dados de cada conta |
+| cryptography | Cifra da senha do Navidrome |
+| FastAPI e Uvicorn | API opcional, usada como gateway de reprodução do Navidrome |
 
-- **Python** — linguagem principal
-- **Streamlit** — interface da aplicação
-- **Pygame** — reprodução e controle de áudio
-- **Mutagen** — leitura e edição de metadados ID3 dos arquivos MP3
-- **Pillow** — processamento das capas dos álbuns
-- **JSON** — armazenamento local da biblioteca e das playlists
-- **Tkinter** — seleção de diretórios e arquivos
+As regras de negócio ficam em `core/` e não dependem do Streamlit, o que permite testá-las sem a interface. As telas ficam em `ui/`, e o `app.py` cuida do login, da navegação e do roteamento das páginas. O navegador controla o tempo, a fila e o avanço das faixas; o Python entrega a mídia e registra os eventos.
 
-## ▶️ Como rodar
+## Estrutura do repositório
 
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/lnicollas/dsai_ap1-Reprodutor-Media-Play.git
-cd dsai_ap1-Reprodutor-Media-Play
+```text
+app.py                   Entrada do app: login, navegação e páginas principais
+core/                    Regras de negócio (biblioteca, formatos, playlists, fila, histórico, integrações)
+ui/                      Telas em Streamlit
+ui/browser_player/       Componente de áudio (HTML e JavaScript)
+api/                     API FastAPI opcional sobre o mesmo núcleo
+assets/                  CSS do tema original e dos temas novos
+locales/                 Catálogos de tradução, um JSON por idioma
+scripts/                 Extração de chaves de tradução e custo das sessões dos agentes
+tests/                   Testes de unidade, de interface e roteiros do Playwright
+docs/ajuda/              Guia do usuário em português e inglês
+docs/planejamento/       Planejamento da integração com plataformas
+docs/entrega/            Relatórios e notas de passagem da AP2
+SPEC/                    Especificação de cada funcionalidade da AP2
+openspec/                Mudanças maiores no formato OpenSpec
+prompts.md               Pedidos feitos aos agentes e respostas, desde a AP1
+prompts/sessoes/         Registro diário das sessões, com consumo de tokens
+storage/                 Dados de exemplo da AP1 (não usados pelas contas)
 ```
 
-### 2. Crie um ambiente virtual
+## Pré-requisitos
 
-No Windows:
+- Python 3.13
+- Git
+- Para os testes de navegador: Playwright com Chromium
+
+## Instalação e execução
 
 ```bash
+git clone https://github.com/IcsPingu/dsai_ap2-Reprodutor-Media-Play.git
+cd dsai_ap2-Reprodutor-Media-Play
 python -m venv .venv
-```
-
-Ative o ambiente:
-
-```bash
-.venv\Scripts\activate
-```
-
-### 3. Instale as dependências
-
-```bash
+source .venv/bin/activate          # no Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### 4. Execute a aplicação
-
-```bash
 streamlit run app.py
 ```
 
-Após a execução, o Streamlit disponibilizará a aplicação no navegador.
+O app abre em `http://localhost:8501`. Na primeira tela, crie uma conta: usuário de 3 a 40 caracteres (letras sem acento, números, `_` ou `-`) e senha de pelo menos 12 caracteres. Cada conta começa com a biblioteca vazia.
 
-## 🤖 Ferramentas
+A API é opcional. Ela só é necessária para tocar faixas do Navidrome pelo gateway:
 
-O desenvolvimento foi realizado com auxílio do **Google Antigravity**, utilizado como agente de IA durante a implementação, análise de problemas e evolução do projeto.
-
-Para organizar o desenvolvimento assistido por IA, foi utilizado o **OpenSpec**, framework utilizado para especificação, planejamento e organização das alterações antes da implementação.
-
-O projeto possui o registro dos prompts utilizados em `prompts.md` e as especificações do OpenSpec estão disponíveis na pasta `openspec/`.
-
-## 🧠  IA
-
-A IA utilizada durante o desenvolvimento foi através do agente Google Antigravity.
-
-O modelo foi utilizado como apoio para:
-
-- criação da estrutura inicial do projeto;
-- implementação das funcionalidades;
-- identificação e correção de erros;
-- organização da arquitetura;
-- desenvolvimento da interface;
-- implementação do sistema de reprodução de áudio;
-- gerenciamento da biblioteca e playlists;
-- resolução de problemas durante o desenvolvimento.
-
-## 📁 Estrutura principal
-
-```text
-├── app.py                  # Aplicação principal
-├── core/
-│   ├── library.py          # Biblioteca e metadados das músicas
-│   ├── player.py           # Reprodução e controles de áudio
-│   └── playlist.py         # Gerenciamento de playlists
-├── ui/
-│   └── components.py       # Componentes da interface
-├── assets/
-│   └── style.css           # Estilos da aplicação
-├── storage/
-│   ├── media/              # Arquivos de áudio
-│   ├── covers/             # Capas dos álbuns
-│   ├── library.json        # Dados da biblioteca
-│   └── playlists.json      # Dados das playlists
-├── openspec/               # Especificações do projeto
-├── prompts.md              # Registro dos prompts utilizados
-├── requirements.txt        # Dependências Python
-└── packages.txt            # Dependências de sistema
+```bash
+uvicorn api.main:app --port 8000
 ```
 
+A documentação interativa da API fica em `http://localhost:8000/docs`.
 
-## Formatos de áudio (AP2)
+## Configuração do ambiente
 
-Importação por upload ou pasta: MP3, WAV e FLAC. Tags de MP3/WAV são ID3;
-FLAC usa comentários Vorbis e suas imagens incorporadas. Sem tags, o nome do
-arquivo é usado como título; não há identificação automática pela internet.
-O navegador recebe o MIME de cada formato. A reprodução depende do suporte do
-navegador ao codec do arquivo. A seleção de pasta nativa é destinada ao uso local.
+Nenhuma variável é obrigatória para o uso básico.
 
-Para executar os testes com áudio sintético (incluindo decodificação local):
+| Variável | Para que serve | Padrão |
+|---|---|---|
+| `MEDIA_PLAY_DATA` | Pasta das contas e dos dados de cada conta | `storage/private` |
+| `MEDIA_PLAY_CREDENTIAL_KEY` | Chave para cifrar a senha do Navidrome (mínimo de 16 caracteres; use um valor longo e aleatório) | sem chave, a conexão não é salva |
+| `MEDIA_PLAY_API_BASE_URL` | Endereço da API, para tocar faixas do Navidrome pelo gateway | download direto limitado a 30 MB |
+| `MEDIA_PLAY_CORS_ORIGINS` | Origens aceitas pela API | qualquer origem, sem credenciais |
 
-```powershell
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-```
-
-Especificação: [WAV e FLAC](SPEC/2026-11-13-wav-flac.md).
-
-
-## AP2: contas e reprodução no navegador
-
-O app continua em Python/Streamlit. Crie uma conta na tela inicial (usuário com
-3 a 40 caracteres: letras sem acento, números, `_` ou `-`; senha de pelo menos
-12 caracteres). Cada conta começa com biblioteca vazia e tem mídia, capas,
-favoritos e playlists separados. Os arquivos originais de `storage/` são preservados.
-Use upload na versão web; acesso a pastas do servidor fica desabilitado.
-
-**Dados temporários no Streamlit Community Cloud:** por decisão da dupla, não há
-armazenamento externo. Contas, uploads e playlists podem desaparecer em reinícios
-ou redeploys. Mantenha os arquivos originais. O app exibe esse aviso no login e sidebar.
-Localmente, `MEDIA_PLAY_DATA` permite escolher um diretório; o padrão é `storage/private`.
-O SQLite contém somente contas; biblioteca e playlists continuam em JSON.
-
-### Navidrome (opcional)
-
-Uma conexão por conta pode ser salva em **Configurações → Segurança**. Ela exige
-`MEDIA_PLAY_CREDENTIAL_KEY` (mínimo de 16 caracteres) no servidor; sem essa chave nada é
-gravado e a troca de chave não sobrescreve a conexão anterior. O catálogo é somente leitura
-e a importação cria referências locais estáveis, sem escrever no servidor remoto.
-
-Para reproduzir pelo gateway da API opcional, defina `MEDIA_PLAY_API_BASE_URL` no
-Streamlit (`http://127.0.0.1:8000` localmente ou uma origem HTTPS pública). A API pode
-usar `MEDIA_PLAY_CORS_ORIGINS` para limitar origens; o padrão é permitir qualquer origem
-sem credenciais. Sem API, o player faz download direto limitado a 30 MB e avisa na tela.
-O SQLite também guarda apenas índices opacos de tokens de reprodução, nunca senhas,
-URLs autenticadas ou tokens do Subsonic.
-
-O áudio toca exclusivamente no navegador no modo web. Use os controles nativos
-para play, pausa, posição e volume; os botões abaixo controlam anterior, próxima,
-parada, aleatório e repetição. Se o navegador bloquear autoplay, clique em Play.
-Filtros e favoritos estão na aba Biblioteca de Mídias.
-
-### Testes e CI
-
-```powershell
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-python -m pip install playwright
-python -m playwright install chromium
-python tests/browser_check.py
-```
-
-O teste de navegador cria dados e servidor temporários, encerrando-os ao terminar.
-Opcionalmente, `BROWSER_EXECUTABLE` aponta para Chrome/Edge já instalado.
-GitHub Actions roda testes Python em Windows/Ubuntu e navegador em Ubuntu a cada
-push/PR. O workflow precisa ser enviado ao GitHub para aparecer em Actions.
-
-### Publicação no Streamlit Community Cloud
-
-1. Envie as alterações para o fork que pertence à dupla, preservando o histórico.
-2. Configure o app do Community Cloud para esse fork, branch e `app.py`.
-3. Aguarde instalar requirements e confirme o workflow verde no GitHub.
-4. Abra a URL em duas sessões distintas; crie contas de teste e importe os três formatos.
-5. Verifique play/pausa, seek, próxima, avanço automático, favoritos e isolamento.
-
-Não reutilize a URL dos autores como evidência de deploy das alterações do fork.
-A nova versão ainda precisa ser validada na URL pública. Não há dependência de Vercel.
-Especificação: [Web, contas, biblioteca e CI](SPEC/2026-11-13-web-users-library.md).
-
-
-## Playlists inteligentes
-
-Na aba **Playlists**, abra **Criar playlist inteligente**, informe um nome e monte
-as regras. Por exemplo: Favorita = Sim + Formato = FLAC, combinando **Todas (E)**.
-Também é possível combinar artistas/gêneros por **Qualquer uma (OU)** e impor limites
-de duração, ordenação e quantidade. Use **Pré-visualizar seleção** antes de salvar.
-
-As regras ficam salvas na conta. Os resultados são recalculados a partir da biblioteca
-atual; importar músicas ou mudar favoritas/metadados pode alterar a seleção seguinte.
-Use **Reproduzir seleção inteligente** para iniciar a fila. A fila em execução não é
-alterada automaticamente. Para modificar integrantes, edite as regras; playlists manuais
-continuam com adição/remoção individual na seção separada da mesma aba.
-
-Especificação: [Playlists inteligentes](SPEC/2026-11-16-smart-playlists.md).
-
-
-## Fila editável
-
-Na Biblioteca, abra **Adicionar à fila** e escolha **Tocar depois** ou **Adicionar ao
-final**. É possível enfileirar a mesma música mais de uma vez. Na aba **Tocando Agora**,
-use **Subir**, **Descer** e **Remover da fila** nas próximas faixas. **Limpar próximas**
-mantém a atual e o histórico. Essas ações não excluem músicas nem alteram playlists.
-
-A atual e as anteriores ficam protegidas. Uma edição mantém posição, pausa e volume;
-se a fila estiver vazia, adicionar seleciona a primeira faixa sem autoplay. Uma edição
-explícita desativa aleatório e preserva a ordem visível como nova base. O tempo restante
-é estimado, não inclui ciclos de repetição e usa zero para durações inválidas.
-A fila fica somente na sessão. Reproduzir uma playlist inteira substitui a fila.
-
-Especificação: [Fila editável](SPEC/2026-11-18-editable-queue.md).
-
-
-## Histórico e estatísticas
-
-A aba **Histórico** mostra reproduções confirmadas da conta e ranking das mais ouvidas.
-Uma reprodução conta após 5 segundos efetivos, ou metade de uma faixa mais curta.
-Pausa, seek e atualizações da interface não contam como novas reproduções. Reproduzir
-novamente ou um ciclo de repetição gera outra tentativa, que precisa atingir o mínimo.
-Abrir links de Spotify/YouTube e outros serviços não gera registro de reprodução.
-
-Filtre por **Hoje**, **Últimos 7 dias** ou **Todo o histórico**; horários usam São Paulo.
-Há ações para tocar novamente e adicionar ao final da fila. Arquivos indisponíveis
-continuam no histórico, com os botões desabilitados. **Limpar meu histórico** pede
-confirmação e remove os registros da conta, preservando biblioteca, playlists e áudio.
-
-O histórico também é temporário no Community Cloud. As estatísticas contam reproduções
-confirmadas; não afirmam audição humana nem estimam tempo ouvido pela duração das faixas.
-Especificação: [Histórico por usuário](SPEC/2026-11-19-listening-history.md).
-
-## Letras sincronizadas
-
-Na aba **Tocando Agora**, **📝 Letra desta música** aceita um `.lrc` ou `.txt` (até
-256 KB). O player destaca e rola a linha atual. Sem envio, o app usa um `.lrc` com o
-mesmo nome do áudio na mesma pasta ou a letra embutida (`SYLT`/`USLT` no ID3,
-`LYRICS` no FLAC). Especificação: [Letras LRC](SPEC/2026-11-28-letras-lrc.md).
-
-## Equalizador e volume
-
-**🎚️ Equalizador e volume** tem 5 bandas (60 Hz a 14 kHz, ±12 dB) com predefinições,
-normalização entre faixas (ReplayGain da tag ou medição no navegador) e transição suave
-de até 12 s. Cada faixa pode ter ganho próprio. A transição abaixa o volume no fim e
-sobe no início da próxima, sem sobrepor as faixas. Com os ajustes padrão o Web Audio não
-é usado. Especificação: [Equalizador](SPEC/2026-11-28-equalizador-normalizacao.md).
-
-## Descobrir e Retrospectiva
-
-**✨ Descobrir** lista as mais tocadas, as esquecidas (sem tocar há N dias), as nunca
-tocadas e as parecidas com uma faixa, com o motivo de cada sugestão (artista, álbum,
-gênero, duração, playlists em comum e sequências do histórico).
-**🎁 Retrospectiva** resume um mês ou ano: reproduções, minutos, tops, dia mais ativo,
-maior sequência, descoberta e gráficos por dia, dia da semana e hora.
-Especificações: [Recomendações](SPEC/2026-11-28-recomendacoes.md) e
-[Retrospectiva](SPEC/2026-11-28-retrospectiva.md).
-
-## Importar e exportar playlists
-
-Cada playlist (manual ou inteligente) baixa como **M3U**, **PLS** ou **JSON**. Em
-**📥 Importar playlist**, envie um desses arquivos e, se precisar, um mapeamento de
-caminhos (`C:\Musicas => /home/eu/Musicas`). As faixas são encontradas por URL,
-caminho, nome do arquivo ou título + artista; caminhos nunca são abertos. Nas contas web
-a exportação traz só o nome do arquivo.
-Especificação: [Playlists](SPEC/2026-11-28-playlists-importar-exportar.md).
-
-## Edição de tags
-
-**✏️ Editar** grava título, artista, álbum, artista do álbum, ano, gênero, número da
-faixa e capa no próprio arquivo (MP3, WAV e FLAC). O arquivo é relido para conferir e
-restaurado se algo falhar. **🏷️ Editar tags em lote** altera várias faixas de uma vez e
-**🔄 Reler tags do arquivo** traz de volta o que está gravado.
-Especificação: [Edição de tags](SPEC/2026-11-28-edicao-tags.md).
-
-## Podcasts
-
-A aba **🎙️ Podcasts** assina feeds RSS/Atom por HTTPS (o servidor só acessa hosts
-públicos), baixa episódios MP3/M4A/OGG, retoma de onde você parou e marca como ouvido
-perto do fim ou manualmente. Especificação: [Podcasts](SPEC/2026-11-28-podcasts-rss.md).
-
-## Idiomas
-
-A interface está em 43 idiomas: português, inglês, espanhol, francês, italiano, alemão,
-holandês, polonês, russo, turco, japonês, chinês simplificado, coreano, ucraniano, tcheco,
-sueco, dinamarquês, norueguês, finlandês, grego, húngaro, romeno, búlgaro, croata, sérvio,
-esloveno, eslovaco, lituano, letão, estoniano, catalão, indonésio, malaio, vietnamita,
-tailandês, filipino, suaíli, hindi, bengali, árabe, hebraico, persa e urdu. Em árabe,
-hebraico, persa e urdu a página passa a ser lida da direita para a esquerda. O seletor fica
-na barra lateral; o padrão segue o navegador e pode ser salvo nas Configurações. Os
-catálogos estão em `locales/`; `python scripts/i18n_extract.py --missing` mostra o que falta
-traduzir. Especificações: [Idiomas](SPEC/2026-11-28-idiomas.md) e
-[Idiomas adicionais](SPEC/2026-11-28-idiomas-adicionais.md).
-
-## Temas, avaliações, karaokê e importação
-
-Em **⚙️ Configurações** escolha o tema (clássico, escuro, claro, alto contraste ou sépia), o
-tamanho do texto e a redução de animações. Cada faixa recebe de 0 a 5 estrelas, usadas em
-filtros, ordenação, busca (`nota:4`) e playlists inteligentes. A fila ganhou embaralhamento
-inteligente (evita o mesmo artista em sequência) e ordenação por BPM, medido no navegador.
-O modo karaokê mostra a letra sincronizada em tela cheia (Esc sai). A aba
-**🗂️ iTunes / Rhythmbox** traz notas, favoritas, contagens e playlists de outro player para
-faixas já importadas. Há ainda a central **❓ Ajuda**, o registro de atividades da conta e
-mapas de calor na Retrospectiva. Especificações:
-[Temas](SPEC/2026-11-28-temas-acessibilidade.md), [Avaliações](SPEC/2026-11-28-avaliacoes.md),
-[BPM](SPEC/2026-11-28-embaralhamento-bpm.md), [Karaokê](SPEC/2026-11-28-karaoke.md),
-[Importar](SPEC/2026-11-28-importar-bibliotecas.md), [Ajuda](SPEC/2026-11-28-ajuda.md),
-[Atividades](SPEC/2026-11-28-atividades.md) e [Mapa de calor](SPEC/2026-11-28-mapa-calor.md).
-
-## Player: visualizador, controles e letras
-
-Em **🎚️ Equalizador e volume** escolha o visualizador (espectro, osciloscópio ou ambos);
-a forma de onda da faixa é clicável. O player tem marcadores, loop A-B, velocidade de
-0,5× a 2×, timer para dormir e atalhos de teclado (`?` mostra a lista). Em **✍️ Editar e
-sincronizar letra**, edite os tempos ou use **🎯 Sincronizar no player** para marcar cada
-verso tocando a música. Especificações: [Visualizador](SPEC/2026-11-28-visualizador.md),
-[Controles](SPEC/2026-11-28-controles-player.md) e
-[Sincronizador](SPEC/2026-11-28-sincronizador-letras.md).
-
-## Biblioteca: navegação, busca e organização
-
-A Biblioteca exibe Lista, Artistas, Álbuns ou Gêneros com grade de capas. A busca aceita
-sintaxe avançada (`artist:"pink floyd" year:1970..1979 -genre:jazz OR fav:sim`). A aba
-**🧹 Organizar** encontra duplicatas, limpa registros e arquivos órfãos e renomeia arquivos
-pelas tags com prévia. Rádios online entram como origem própria, com player separado.
-Especificações: [Navegação](SPEC/2026-11-28-navegacao-biblioteca.md),
-[Busca](SPEC/2026-11-28-busca-avancada.md), [Duplicatas](SPEC/2026-11-28-duplicatas-limpeza.md),
-[Organizar](SPEC/2026-11-28-organizar-arquivos.md) e [Rádios](SPEC/2026-11-28-radios-online.md).
-
-## Playlists, fila, histórico e conta
-
-Playlists inteligentes aceitam subgrupos E/OU e regras pelo histórico (reproduções,
-última reprodução, nunca tocada). A fila pode virar playlist e é restaurada pausada no
-próximo login. O Histórico exporta CSV, CSV para importadores do Last.fm e JSON do
-ListenBrainz; a Retrospectiva mostra conquistas e metas semanais. Em **⚙️ Configurações**
-há preferências, troca de senha, exclusão da conta, uso de espaço e backup/restauração em
-zip. Especificações: [v2](SPEC/2026-11-28-playlists-inteligentes-v2.md),
-[Fila](SPEC/2026-11-28-fila-v2.md), [Exportar](SPEC/2026-11-28-exportar-historico.md),
-[Conquistas](SPEC/2026-11-28-conquistas-metas.md),
-[Configurações](SPEC/2026-11-28-configuracoes-conta.md) e [Backup](SPEC/2026-11-28-backup-conta.md).
+No Streamlit Community Cloud, defina essas variáveis em *Secrets*. Não versione chaves: o arquivo `.streamlit/secrets.toml` está no `.gitignore`.
 
 ## Testes
 
 ```bash
-python -m unittest discover -s tests          # unitários, AppTest e Hypothesis
-python tests/browser_check.py                 # player no navegador (Playwright)
-python tests/browser_flow.py                  # fluxo de contas, links e playlists
-python tests/browser_pages.py                 # páginas novas e troca de idioma
+python -m unittest discover -s tests
+
+pip install playwright
+python -m playwright install chromium
+python tests/browser_check.py      # áudio real no navegador
+python tests/browser_flow.py       # contas, links e playlists mistas
+python tests/browser_pages.py      # páginas novas e troca de idioma
 ```
 
-## Documentação do núcleo (para desenvolvimento)
+O GitHub Actions roda, a cada envio, os testes em Ubuntu e Windows, os três roteiros de navegador, a cobertura do diff em relação à AP1 (mínimo de 70%), a verificação de duplicação (máximo de 5%) e a busca por segredos com o gitleaks. Mais detalhes sobre os testes de navegador estão em [`tests/README.md`](tests/README.md).
 
-O produto é o app Streamlit. A pasta `api/` não faz parte dele: é uma referência técnica
-de como as funções de `core/` (biblioteca, playlists, fila e histórico) são usadas fora
-da interface, com as mesmas regras de conta e validação, coberta por testes. Não é
-implantada nem divulgada aos usuários.
+## Deploy
 
-Para explorar localmente as funções do núcleo pela documentação interativa:
+O app pode ser publicado no Streamlit Community Cloud apontando para a branch `main` e o arquivo `app.py`, com Python 3.13. O `packages.txt` instala as bibliotecas de sistema necessárias. Quem cria o app precisa ter permissão de administrador no repositório.
 
-```bash
-pip install -r requirements-api.txt
-uvicorn api.main:app --port 8000      # http://localhost:8000/docs
-```
+No Community Cloud os dados são temporários: contas, uploads e histórico são apagados quando o app reinicia ou é publicado de novo, e o app avisa isso na tela de login. Para manter os dados, hospede o app num ambiente com disco durável e aponte `MEDIA_PLAY_DATA` para ele.
 
-Detalhes: [SPEC/2026-11-28-api-rest.md](SPEC/2026-11-28-api-rest.md).
+Não há registro de publicação desta versão. O endereço que aparecia no README da AP1 é o deploy dos autores originais, com a versão anterior.
+
+## Limitações conhecidas
+
+- Os dados são temporários no Streamlit Community Cloud.
+- O componente de áudio recebe cada arquivo da fila codificado em base64, o que pesa com filas longas ou arquivos FLAC grandes.
+- O app foi feito para rodar num único processo: os locks de escrita não valem entre instâncias.
+- As plataformas de streaming só funcionam como links; não é possível tocar o áudio delas dentro do app. A reprodução remota existe apenas para servidores Navidrome.
+- O formato AAC não é aceito na biblioteca local.
+- As traduções para os 42 idiomas além do português foram geradas com agentes e não passaram por revisão humana.
+- A biblioteca de exemplo em `storage/` vem da AP1 e não aparece dentro das contas.
+
+A lista completa, com evidências, está no relatório de revisão do código.
+
+## Documentação da entrega
+
+- [Relatório de revisão do código](docs/entrega/relatorio_revisao_codigo.pdf)
+- [Relatório final da AP2](docs/entrega/relatorio_final.pdf)
+- [Notas de passagem para os autores](docs/entrega/HANDOVER.md) ([PDF](docs/entrega/notas_de_passagem.pdf)), com rollback, compatibilidade de dados e dependências
+- [Sugestão de descrição do pull request](docs/entrega/PR_DESCRIPTION.md)
+- Fontes editáveis dos PDFs, em Typst: [`docs/entrega/fontes/`](docs/entrega/fontes/)
+- Especificações: [`SPEC/`](SPEC/) e [`openspec/`](openspec/)
+- Pedidos aos agentes: [`prompts.md`](prompts.md); consumo de tokens por sessão: [`prompts/sessoes/`](prompts/sessoes/)
+- Planejamento de integração com plataformas: [`docs/planejamento/integracao-plataformas.md`](docs/planejamento/integracao-plataformas.md)
+
+## Como continuar o desenvolvimento
+
+Escreva as regras novas em `core/`, sem importar o Streamlit, e teste ali; a interface em `ui/` deve apenas chamar o núcleo. Toda mensagem exibida passa pela função `t()` com o texto em português, e `python scripts/i18n_extract.py --missing` mostra o que falta traduzir. Para cada funcionalidade, registre uma especificação em `SPEC/` antes do código, ou use o fluxo do OpenSpec em `openspec/` para mudanças maiores.
+
+Antes de novas funcionalidades, recomendamos resolver a persistência durável, servir a mídia por URL em vez de base64 e extrair as páginas de biblioteca e playlists que ainda estão no `app.py`. As notas de passagem trazem a ordem sugerida e o motivo de cada item.
