@@ -5,7 +5,7 @@
 Na raiz, usando o ambiente virtual:
 
 ```powershell
-.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m unittest discover -s tests
 .venv\Scripts\python -m compileall app.py core ui tests
 ```
