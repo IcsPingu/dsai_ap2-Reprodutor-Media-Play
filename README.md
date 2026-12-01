@@ -8,6 +8,8 @@ O projeto foi criado na AP1 por **Adan Alexey** e **Luiz Nicollas**, no reposit�
 
 Na AP2, entre 13/11 e 30/11/2026, o projeto foi evoluído por **David Tavares** e **João Gonçalves** no fork [IcsPingu/dsai_ap2-Reprodutor-Media-Play](https://github.com/IcsPingu/dsai_ap2-Reprodutor-Media-Play), com apoio dos agentes Codex, Claude Code e OpenCode.
 
+Link de acesso: https://dsai2-media.streamlit.app
+
 ## O que mudou na AP2
 
 As mudanças que mais afetam quem usa ou mantém o projeto são estas:
