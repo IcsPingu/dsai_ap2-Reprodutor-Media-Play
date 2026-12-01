@@ -18,3 +18,21 @@ report/
 # Estado de execucao por conta (transferencias e decisoes de match)
 storage/transfers/
 storage/matching.json
+
+# Configuração local de agentes e editores (não fazem parte do código)
+.agents/
+.claude/
+.opencode/
+.cursor/
+.windsurf/
+.gemini/
+.codex/
+.vscode/
+.idea/
+
+# Caches de ferramentas de teste e lint
+.hypothesis/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
